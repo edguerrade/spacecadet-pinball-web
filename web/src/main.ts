@@ -6,6 +6,7 @@ import { writeDataSet, requestPersistentStorage } from './data/store';
 import { getLocale, setLocale, t } from './i18n';
 import { prepareMusic } from './audio/music';
 import { showNotice } from './ui/notice';
+import { setupTouch } from './ui/touch-setup';
 
 setLocale(getLocale());
 
@@ -27,6 +28,7 @@ async function boot() {
   const startGame = async () => {
     const music = await prepareMusic(engine.fs);
     if (music !== null && music !== 'ok') showNotice(t('music.unavailable'));
+    setupTouch(engine.bridge);
     engine.start();
   };
 
