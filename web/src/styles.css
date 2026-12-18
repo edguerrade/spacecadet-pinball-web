@@ -16,3 +16,10 @@ button.primary { background: var(--accent); border-color: var(--accent); }
 .muted { color: var(--muted); font-size: 0.9rem; }
 .error { color: #ff8a80; }
 .warning { color: #ffd180; }
+.dropzone { border: 2px dashed #3a4352; border-radius: 10px; padding: 18px; text-align: center; margin: 12px 0; }
+.dropzone.over { border-color: var(--accent); background: rgba(58, 123, 213, 0.1); }
+.row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.status { min-height: 1.5em; margin: 8px 0; }
+.status .ok { color: #9be79b; font-weight: 600; }
+details { margin: 12px 0; }
+summary { cursor: pointer; color: var(--accent); }

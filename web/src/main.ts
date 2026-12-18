@@ -1,5 +1,9 @@
 import './styles.css';
 import { loadEngine } from './engine';
+import { renderImportScreen } from './ui/import-screen';
+import { getLocale, setLocale } from './i18n';
+
+setLocale(getLocale());
 
 async function boot() {
   const canvas = document.getElementById('canvas') as HTMLCanvasElement;
@@ -14,10 +18,9 @@ async function boot() {
     engine.start();
     return;
   }
-  const screen = document.createElement('section');
-  screen.className = 'screen';
-  screen.dataset.screen = 'import';
-  ui.replaceChildren(screen);
+  renderImportScreen(ui, () => {
+    // Persisting and starting is wired in the storage task.
+  });
 }
 
 boot();
