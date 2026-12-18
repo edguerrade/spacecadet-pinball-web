@@ -12,8 +12,10 @@ import { prepareMusic } from './audio/music';
 import { showNotice } from './ui/notice';
 import { setupTouch } from './ui/touch-setup';
 import { installResize } from './ui/resize';
+import { setupServiceWorker } from './ui/update-toast';
 
 setLocale(getLocale());
+setupServiceWorker();
 
 async function boot() {
   const canvas = document.getElementById('canvas') as HTMLCanvasElement;

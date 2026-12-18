@@ -53,3 +53,4 @@ summary { cursor: pointer; color: var(--accent); }
 select { font: inherit; color: var(--fg); background: #222a36; border: 1px solid #3a4352; border-radius: 8px; padding: 8px; min-height: 44px; }
 button.danger { background: #5c1f1f; border-color: #8a3030; }
 [hidden] { display: none !important; }
+.update-toast { display: flex; gap: 12px; align-items: center; }

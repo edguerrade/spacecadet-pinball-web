@@ -50,5 +50,7 @@
   "menu.data": "Game data",
   "menu.deleteData": "Delete game data",
   "menu.deleteConfirm": "Delete the game files stored in this browser? You will have to choose them again.",
-  "menu.reloadNote": "The change applies by reloading the page."
+  "menu.reloadNote": "The change applies by reloading the page.",
+  "update.available": "A new version is available",
+  "update.reload": "Reload"
 }

@@ -50,5 +50,7 @@
   "menu.data": "Datos del juego",
   "menu.deleteData": "Borrar datos del juego",
   "menu.deleteConfirm": "¿Borrar los archivos del juego guardados en este navegador? Tendrás que volver a elegirlos.",
-  "menu.reloadNote": "El cambio se aplica recargando la página."
+  "menu.reloadNote": "El cambio se aplica recargando la página.",
+  "update.available": "Hay una versión nueva",
+  "update.reload": "Recargar"
 }
