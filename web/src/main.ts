@@ -6,6 +6,9 @@ async function boot() {
   const ui = document.getElementById('ui') as HTMLElement;
   const engine = await loadEngine(canvas);
   engine.bridge.on('error', (d) => console.error('Engine error:', d.title, d.message));
+  engine.bridge.on('ready', () => ((window as any).__pinballReady = true));
+  // Test/debug handle: lets end-to-end tests drive the engine.
+  (window as any).__pinballEngine = engine;
 
   if (engine.hasGameData()) {
     engine.start();
