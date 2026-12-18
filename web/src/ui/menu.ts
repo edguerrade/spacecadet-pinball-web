@@ -1,0 +1,157 @@
+// The web menu (replaces the engine's small ImGui menu on touch devices).
+import { Command, type Bridge, type GameState } from '../bridge';
+import { getLocale, setLocale, t, type Locale } from '../i18n';
+import type { TouchOptions } from './touch';
+import { el } from './dom';
+
+// Game languages that need an external font (non-Latin scripts) are not offered.
+const NEEDS_FONT = new Set(['ar', 'el', 'he', 'ja', 'ko', 'ru', 'zh', 'zh-CN', 'zh-TW', 'zh_CN', 'zh_TW']);
+
+export interface MenuTouch {
+  setEnabled(on: boolean): void;
+  getOptions(): TouchOptions;
+  setOptions(o: Partial<TouchOptions>): void;
+}
+export interface MenuStore {
+  clear(): Promise<void>;
+}
+export interface Menu {
+  open(): void;
+  close(): void;
+  setTouch(touch: MenuTouch | null): void;
+  /** Extra sections (e.g. About) appended at the end of the panel. */
+  addSection(build: () => HTMLElement): void;
+}
+
+const section = (title: string, ...children: Node[]) => el('section', { className: 'menu-section' }, el('h2', { textContent: title }), ...children);
+
+function toggle(name: string, label: string, checked: boolean, onChange: (v: boolean) => void) {
+  const input = el('input', { type: 'checkbox', name, checked });
+  input.onchange = () => onChange(input.checked);
+  return el('label', { className: 'toggle' }, input, el('span', { textContent: label }));
+}
+
+function slider(name: string, label: string, value: number, min: number, max: number, step: number, onChange: (v: number) => void) {
+  const input = el('input', { type: 'range', name, min: String(min), max: String(max), step: String(step), value: String(value) });
+  input.onchange = () => onChange(Number(input.value));
+  return el('label', { className: 'slider' }, el('span', { textContent: label }), input);
+}
+
+function select(name: string, label: string, options: [string, string][], value: string, onChange: (v: string) => void) {
+  const s = el('select', { name }, ...options.map(([v, txt]) => el('option', { value: v, textContent: txt })));
+  s.value = value;
+  s.onchange = () => onChange(s.value);
+  return el('label', { className: 'select' }, el('span', { textContent: label }), s);
+}
+
+export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | 'getState'>, touch: MenuTouch | null, store: MenuStore): Menu {
+  const button = el('button', { type: 'button', className: 'menu-button', textContent: '☰' });
+  button.dataset.role = 'menu-button';
+  button.setAttribute('aria-label', t('menu.open'));
+  const panel = el('div', { className: 'card menu-card' });
+  const screen = el('section', { className: 'screen menu-screen', hidden: true }, panel);
+  screen.dataset.screen = 'menu';
+  root.append(button, screen);
+  const extras: (() => HTMLElement)[] = [];
+
+  const build = (s: GameState) => {
+    const players = select('players', t('menu.players'), [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], String(s.players || 1), () => {});
+    const newGame = el('button', { type: 'button', textContent: t('menu.newGame') });
+    newGame.onclick = () => {
+      bridge.command(Command.SetPlayers, Number((players.querySelector('select') as HTMLSelectElement).value));
+      bridge.command(Command.NewGame);
+      close();
+    };
+    const cont = el('button', { type: 'button', className: 'primary', textContent: t('menu.continue') });
+    cont.onclick = () => close();
+
+    const parts: HTMLElement[] = [
+      el('h1', { textContent: t('menu.title') }),
+      el('div', { className: 'row' }, cont),
+      section(t('menu.newGame'), players, newGame),
+      section(
+        t('menu.sound'),
+        toggle('sounds', t('menu.sounds'), s.sounds, (v) => bridge.command(Command.SetSounds, v ? 1 : 0)),
+        slider('soundVolume', t('menu.soundVolume'), s.soundVolume, 0, 100, 5, (v) => bridge.command(Command.SetSoundVolume, v)),
+        toggle('music', t('menu.music'), s.music, (v) => bridge.command(Command.SetMusic, v ? 1 : 0)),
+        slider('musicVolume', t('menu.musicVolume'), s.musicVolume, 0, 100, 5, (v) => bridge.command(Command.SetMusicVolume, v)),
+      ),
+    ];
+
+    if (touch) {
+      const o = touch.getOptions();
+      parts.push(
+        section(
+          t('menu.touch'),
+          toggle('showNudge', t('menu.showNudge'), o.showNudge, (v) => touch!.setOptions({ showNudge: v })),
+          toggle('swapSides', t('menu.swapSides'), o.swapSides, (v) => touch!.setOptions({ swapSides: v })),
+          toggle('haptics', t('menu.haptics'), o.haptics, (v) => touch!.setOptions({ haptics: v })),
+          slider('plungerScale', t('menu.plungerSize'), o.plungerScale, 0.75, 1.5, 0.25, (v) => touch!.setOptions({ plungerScale: v })),
+        ),
+      );
+    }
+
+    const langs = (s.languages ?? []).filter((l) => !NEEDS_FONT.has(l.short));
+    parts.push(
+      section(
+        t('menu.language'),
+        select('language', t('menu.gameLanguage'), langs.map((l) => [String(l.index), l.name]), String(s.language), (v) =>
+          bridge.command(Command.SetLanguage, Number(v)),
+        ),
+        select('uiLanguage', t('menu.uiLanguage'), [['es', 'Español'], ['en', 'English']], getLocale(), (v) => {
+          setLocale(v as Locale);
+          location.reload();
+        }),
+      ),
+    );
+
+    if (s.fullTilt && s.maxResolution > 0) {
+      const res: [string, string][] = [['-1', t('menu.resolutionAuto')], ['0', '640×480'], ['1', '800×600'], ['2', '1024×768']];
+      parts.push(
+        section(
+          t('menu.display'),
+          select('resolution', t('menu.resolution'), res.slice(0, s.maxResolution + 2), String(s.resolution), (v) =>
+            bridge.command(Command.SetResolution, Number(v)),
+          ),
+          el('p', { className: 'muted', textContent: t('menu.reloadNote') }),
+        ),
+      );
+    }
+
+    const scores = el('ol', {}, ...(s.highScores ?? []).filter((h) => h.score > 0).map((h) => el('li', { textContent: `${h.name} — ${h.score.toLocaleString(getLocale())}` })));
+    const scoresBox = el('div', {}, scores.children.length ? scores : el('p', { className: 'muted', textContent: t('menu.noScores') }));
+    scoresBox.dataset.role = 'high-scores';
+    parts.push(section(t('menu.highScores'), scoresBox));
+
+    const del = el('button', { type: 'button', className: 'danger', textContent: t('menu.deleteData') });
+    del.onclick = async () => {
+      if (!window.confirm(t('menu.deleteConfirm'))) return;
+      await store.clear();
+    };
+    parts.push(section(t('menu.data'), del));
+    for (const x of extras) parts.push(x());
+    panel.replaceChildren(...parts);
+  };
+
+  const open = () => {
+    bridge.command(Command.Pause, 1);
+    touch?.setEnabled(false);
+    build(bridge.getState());
+    screen.hidden = false;
+    button.hidden = true;
+  };
+  const close = () => {
+    screen.hidden = true;
+    button.hidden = false;
+    touch?.setEnabled(true);
+    bridge.command(Command.Pause, 0);
+  };
+  button.onclick = open;
+
+  return {
+    open,
+    close,
+    setTouch: (tc) => (touch = tc),
+    addSection: (b) => extras.push(b),
+  };
+}

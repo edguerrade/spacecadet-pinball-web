@@ -2,7 +2,9 @@ import './styles.css';
 import { loadEngine } from './engine';
 import { renderImportScreen } from './ui/import-screen';
 import { unlockAudio } from './audio/unlock';
-import { writeDataSet, requestPersistentStorage } from './data/store';
+import { writeDataSet, clearDataSet, requestPersistentStorage } from './data/store';
+import { renderMenu } from './ui/menu';
+import { Command } from './bridge';
 import { getLocale, setLocale, t } from './i18n';
 import { prepareMusic } from './audio/music';
 import { showNotice } from './ui/notice';
@@ -29,7 +31,17 @@ async function boot() {
   const startGame = async () => {
     const music = await prepareMusic(engine.fs);
     if (music !== null && music !== 'ok') showNotice(t('music.unavailable'));
-    setupTouch(engine.bridge);
+    const menu = renderMenu(ui, engine.bridge, null, {
+      clear: async () => {
+        clearDataSet(engine.fs);
+        await engine.syncFs();
+        location.reload();
+      },
+    });
+    setupTouch(engine.bridge, (touch) => {
+      menu.setTouch(touch);
+      engine.bridge.command(Command.SetHideImGuiMenu, 1);
+    });
     engine.start();
     installResize((w, h, dpr) => engine.bridge.resize(w, h, dpr));
   };

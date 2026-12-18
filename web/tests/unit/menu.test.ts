@@ -1,0 +1,91 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { renderMenu } from '../../src/ui/menu';
+import { Command, type GameState } from '../../src/bridge';
+import { setLocale } from '../../src/i18n';
+
+function state(over: Partial<GameState> = {}): GameState {
+  return {
+    paused: false, gameMode: 1, players: 1, sounds: true, music: true, soundVolume: 100, musicVolume: 100,
+    language: 6, languages: [{ index: 5, short: 'en', name: 'English' }, { index: 6, short: 'es', name: 'Spanish' }, { index: 0, short: 'ar', name: 'Arabic' }],
+    resolution: -1, maxResolution: 0, prefer3dpb: false, fullTilt: false,
+    highScores: [{ name: 'ANA', score: 1200 }], ...over,
+  };
+}
+
+function setup(s = state()) {
+  const commands: [Command, number | undefined][] = [];
+  const bridge = {
+    command: vi.fn((c: Command, a?: number) => commands.push([c, a])),
+    getState: vi.fn(() => s),
+  };
+  const touch = { setEnabled: vi.fn(), getOptions: () => ({ showNudge: true, plungerScale: 1, swapSides: false, haptics: true }), setOptions: vi.fn() };
+  const store = { clear: vi.fn(async () => {}) };
+  const menu = renderMenu(document.body, bridge as any, touch as any, store);
+  return { commands, bridge, touch, store, menu };
+}
+const q = (sel: string) => document.querySelector(sel) as HTMLElement;
+const byText = (txt: string) => [...document.querySelectorAll('button')].find((b) => b.textContent === txt)!;
+
+beforeEach(() => {
+  document.body.innerHTML = '';
+  setLocale('es');
+});
+
+describe('web menu', () => {
+  it('opening the menu pauses the game and disables touch controls', () => {
+    const { commands, touch } = setup();
+    q('[data-role="menu-button"]').click();
+    expect(commands).toContainEqual([Command.Pause, 1]);
+    expect(touch.setEnabled).toHaveBeenCalledWith(false);
+    expect(q('[data-screen="menu"]').hidden).toBe(false);
+  });
+
+  it('continue resumes and re-enables touch', () => {
+    const { commands, touch } = setup();
+    q('[data-role="menu-button"]').click();
+    byText('Continuar').click();
+    expect(commands).toContainEqual([Command.Pause, 0]);
+    expect(touch.setEnabled).toHaveBeenLastCalledWith(true);
+    expect(q('[data-screen="menu"]').hidden).toBe(true);
+  });
+
+  it('new game sets the number of players and then starts', () => {
+    const { commands } = setup();
+    q('[data-role="menu-button"]').click();
+    (q('select[name="players"]') as HTMLSelectElement).value = '2';
+    byText('Partida nueva').click();
+    const i = commands.findIndex(([c]) => c === Command.SetPlayers);
+    expect(commands[i]).toEqual([Command.SetPlayers, 2]);
+    expect(commands[i + 1][0]).toBe(Command.NewGame);
+  });
+
+  it('the music switch reflects the state and toggles it', () => {
+    const { commands } = setup(state({ music: true }));
+    q('[data-role="menu-button"]').click();
+    const music = q('input[name="music"]') as HTMLInputElement;
+    expect(music.checked).toBe(true);
+    music.click();
+    expect(commands).toContainEqual([Command.SetMusic, 0]);
+  });
+
+  it('delete data asks for confirmation first', async () => {
+    const { store } = setup();
+    q('[data-role="menu-button"]').click();
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    byText('Borrar datos del juego').click();
+    expect(store.clear).not.toHaveBeenCalled();
+  });
+
+  it('only offers game languages that render with the built-in font', () => {
+    setup();
+    q('[data-role="menu-button"]').click();
+    const opts = [...(q('select[name="language"]') as HTMLSelectElement).options].map((o) => o.value);
+    expect(opts).toEqual(['5', '6']);
+  });
+
+  it('lists the high scores', () => {
+    setup();
+    q('[data-role="menu-button"]').click();
+    expect(q('[data-role="high-scores"]').textContent).toContain('ANA');
+  });
+});

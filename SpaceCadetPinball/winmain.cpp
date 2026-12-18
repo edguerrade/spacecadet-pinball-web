@@ -469,6 +469,7 @@ void winmain::RenderFrame()
 FrameScheduler winmain::WebScheduler{1000.0 / 120};
 winmain::TimePoint winmain::WebLastFrame{};
 bool winmain::WebTimingReset = true;
+bool winmain::WebHideImGuiMenu = false;
 
 void winmain::WebResetTiming()
 {
@@ -511,11 +512,17 @@ void winmain::WebFrame()
 
 void winmain::RenderUi()
 {
+#ifdef __EMSCRIPTEN__
+	// On touch devices the web shell provides its own menu; dialogs still render.
+	const bool showMenus = !WebHideImGuiMenu;
+#else
+	const bool showMenus = true;
+#endif
 	// Transparent menu bar with a button for preventing menu lockout.
 	ImGui::PushStyleColor(ImGuiCol_MenuBarBg, ImVec4{});
 	ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4{});
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
-	if (!Options.ShowMenu && ImGui::BeginMainMenuBar())
+	if (showMenus && !Options.ShowMenu && ImGui::BeginMainMenuBar())
 	{
 		if (ImGui::MenuItem("Menu"))
 		{
@@ -533,7 +540,7 @@ void winmain::RenderUi()
 		ImGui::ShowDemoWindow(&ShowImGuiDemo);
 #endif
 
-	if (Options.ShowMenu && ImGui::BeginMainMenuBar())
+	if (showMenus && Options.ShowMenu && ImGui::BeginMainMenuBar())
 	{
 		int currentMenuHeight = static_cast<int>(ImGui::GetWindowSize().y);
 		if (MainMenuHeight != currentMenuHeight)

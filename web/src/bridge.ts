@@ -7,7 +7,41 @@ export type Action = 'left' | 'right' | 'plunger' | 'nudgeLeft' | 'nudgeRight' |
 // Same order as GameBindings in SpaceCadetPinball/options.h.
 const ACTION_BINDING: Record<Action, number> = { left: 0, right: 1, plunger: 2, nudgeLeft: 3, nudgeRight: 4, nudgeUp: 5 };
 
+// Same order as web_command() in Platform/Web/web_bridge.cpp.
+export enum Command {
+  Pause = 0,
+  NewGame = 1,
+  SetPlayers = 2,
+  SetSounds = 3,
+  SetMusic = 4,
+  SetSoundVolume = 5,
+  SetMusicVolume = 6,
+  SetLanguage = 7,
+  SetResolution = 8,
+  SetPrefer3DPB = 9,
+  SetHideImGuiMenu = 10,
+}
+
+export interface GameState {
+  paused: boolean;
+  gameMode: number;
+  players: number;
+  sounds: boolean;
+  music: boolean;
+  soundVolume: number; // 0..100
+  musicVolume: number; // 0..100
+  language: number;
+  languages: { index: number; short: string; name: string }[];
+  resolution: number; // -1 = auto
+  maxResolution: number;
+  prefer3dpb: boolean;
+  fullTilt: boolean;
+  highScores: { name: string; score: number }[];
+}
+
 export interface Bridge {
+  command(cmd: Command, arg?: number): void;
+  getState(): GameState;
   /** Presses or releases a table action (flipper, plunger, nudge). */
   input(action: Action, down: boolean): void;
   on(evt: BridgeEvent, cb: (detail: any) => void): () => void;
@@ -23,9 +57,13 @@ export function createBridge(module: PinballModule | null, target: EventTarget =
   const save = call('web_save');
   const input = call('web_input', null, ['number', 'number']);
   const resize = call('web_resize', null, ['number', 'number', 'number']);
+  const command = call('web_command', null, ['number', 'number']);
+  const getState = call('web_get_state', 'string', []);
   return {
     input: (action, down) => input(ACTION_BINDING[action], down ? 1 : 0),
     save: () => save(),
+    command: (cmd, arg = 0) => command(cmd, arg),
+    getState: () => JSON.parse(getState() ?? '{}'),
     resize: (w, h, dpr) => resize(Math.round(w), Math.round(h), dpr),
     on(evt, cb) {
       const handler = (e: Event) => cb((e as CustomEvent).detail);

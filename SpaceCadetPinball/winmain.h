@@ -118,6 +118,7 @@ private:
 public:
 	static void WebFrame();
 	static void WebResetTiming();
+	static bool WebHideImGuiMenu;
 private:
 	static FrameScheduler WebScheduler;
 	static TimePoint WebLastFrame;

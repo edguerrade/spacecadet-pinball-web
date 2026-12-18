@@ -4,6 +4,10 @@
 #include "pb.h"
 #include "fullscrn.h"
 #include "winmain.h"
+#include "high_score.h"
+#include "translations.h"
+#include "Sound.h"
+#include "midi.h"
 
 EM_JS(void, web_dispatch_js, (const char* name, const char* jsonDetail), {
 	var detail = JSON.parse(UTF8ToString(jsonDetail));
@@ -97,6 +101,129 @@ EMSCRIPTEN_KEEPALIVE void web_resize(int cssW, int cssH, float dpr)
 	SDL_SetWindowSize(winmain::MainWindow, static_cast<int>(cssW * DevicePixelRatio),
 	                  static_cast<int>(cssH * DevicePixelRatio));
 	fullscrn::window_size_changed();
+}
+
+// Menu commands; same order as `Command` in web/src/bridge.ts.
+enum class WebCommand : int
+{
+	Pause = 0,
+	NewGame,
+	SetPlayers,
+	SetSounds,
+	SetMusic,
+	SetSoundVolume,
+	SetMusicVolume,
+	SetLanguage,
+	SetResolution,
+	SetPrefer3DPB,
+	SetHideImGuiMenu,
+};
+
+static int PercentToVolume(int percent)
+{
+	return Clamp(percent, 0, 100) * options::MaxVolume / 100;
+}
+
+EMSCRIPTEN_KEEPALIVE void web_command(int cmd, int arg)
+{
+	auto& opt = options::Options;
+	auto tableLoaded = pb::MainTable != nullptr;
+	switch (static_cast<WebCommand>(cmd))
+	{
+	case WebCommand::Pause:
+		if (tableLoaded && (arg != 0) != winmain::single_step)
+			winmain::pause(true);
+		break;
+	case WebCommand::NewGame:
+		if (tableLoaded)
+			winmain::new_game();
+		break;
+	case WebCommand::SetPlayers:
+		if (arg >= 1 && arg <= 4)
+			options::toggle(static_cast<Menu1>(static_cast<int>(Menu1::OnePlayer) + arg - 1));
+		break;
+	case WebCommand::SetSounds:
+		if (tableLoaded && opt.Sounds != (arg != 0))
+			options::toggle(Menu1::Sounds);
+		break;
+	case WebCommand::SetMusic:
+		if (tableLoaded && opt.Music != (arg != 0))
+			options::toggle(Menu1::Music);
+		break;
+	case WebCommand::SetSoundVolume:
+		opt.SoundVolume = PercentToVolume(arg);
+		if (tableLoaded)
+			Sound::SetVolume(opt.SoundVolume);
+		break;
+	case WebCommand::SetMusicVolume:
+		opt.MusicVolume = PercentToVolume(arg);
+		if (tableLoaded)
+			midi::SetVolume(opt.MusicVolume);
+		break;
+	case WebCommand::SetLanguage:
+		if (arg >= 0 && arg < static_cast<int>(Lang::Max) &&
+			translations::GetCurrentLanguage()->Language != translations::Languages[arg].Language)
+		{
+			translations::SetCurrentLanguage(translations::Languages[arg].ShortName);
+			winmain::Restart();
+		}
+		break;
+	case WebCommand::SetResolution:
+		if (tableLoaded && arg >= -1 && arg <= 2)
+			options::toggle(arg < 0 ? Menu1::MaximumResolution : static_cast<Menu1>(static_cast<int>(Menu1::R640x480) + arg));
+		break;
+	case WebCommand::SetPrefer3DPB:
+		if (opt.Prefer3DPBGameData != (arg != 0))
+			options::toggle(Menu1::Prefer3DPBGameData);
+		break;
+	case WebCommand::SetHideImGuiMenu:
+		winmain::WebHideImGuiMenu = arg != 0;
+		break;
+	default:
+		break;
+	}
+}
+
+// Snapshot of the state the web menu shows, as JSON.
+EMSCRIPTEN_KEEPALIVE const char* web_get_state()
+{
+	static std::string json;
+	auto& opt = options::Options;
+	auto current = translations::GetCurrentLanguage();
+	json = "{";
+	json += "\"paused\":" + std::string(winmain::single_step ? "true" : "false");
+	json += ",\"gameMode\":" + std::to_string(static_cast<int>(pb::game_mode));
+	json += ",\"players\":" + std::to_string(opt.Players.V);
+	json += ",\"sounds\":" + std::string(opt.Sounds ? "true" : "false");
+	json += ",\"music\":" + std::string(opt.Music ? "true" : "false");
+	json += ",\"soundVolume\":" + std::to_string(opt.SoundVolume.V * 100 / options::MaxVolume);
+	json += ",\"musicVolume\":" + std::to_string(opt.MusicVolume.V * 100 / options::MaxVolume);
+	json += ",\"language\":" + std::to_string(static_cast<int>(current->Language));
+	json += ",\"languages\":[";
+	for (int i = 0; i < static_cast<int>(Lang::Max); i++)
+	{
+		auto& l = translations::Languages[i];
+		if (i)
+			json += ",";
+		json += "{\"index\":" + std::to_string(static_cast<int>(l.Language)) + ",\"short\":\"" + JsonEscape(l.ShortName) +
+			"\",\"name\":\"" + JsonEscape(l.DisplayName) + "\"}";
+	}
+	json += "]";
+	json += ",\"resolution\":" + std::to_string(opt.Resolution.V);
+	json += ",\"maxResolution\":" + std::to_string(pb::MainTable ? fullscrn::GetMaxResolution() : 0);
+	json += ",\"prefer3dpb\":" + std::string(opt.Prefer3DPBGameData ? "true" : "false");
+	json += ",\"fullTilt\":" + std::string(pb::FullTiltMode ? "true" : "false");
+	json += ",\"highScores\":[";
+	for (int i = 0; i < 5; i++)
+	{
+		auto& h = high_score::highscore_table[i];
+		if (i)
+			json += ",";
+		std::string name(h.Name, strnlen(h.Name, sizeof h.Name));
+		json += "{\"name\":\"" + JsonEscape(name.c_str()) + "\",\"score\":" + std::to_string(h.Score) + "}";
+	}
+	json += "]}";
+	return json.c_str();
 }
 
 // Touch controls: binding is a GameBindings value (0..5 are the table actions).

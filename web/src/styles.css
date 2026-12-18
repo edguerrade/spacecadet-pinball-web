@@ -40,3 +40,16 @@ summary { cursor: pointer; color: var(--accent); }
 .touch-nudgeLeft { left: calc(var(--board-x) + 8px); }
 .touch-nudgeRight { left: calc(var(--board-x) + var(--board-w) - 56px); }
 .touch-nudgeUp { left: calc(var(--board-x) + var(--board-w) / 2 - 24px); top: calc(var(--board-y) + var(--board-h) * 0.62); }
+/* Web menu */
+.menu-button { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right));
+  width: 44px; height: 44px; padding: 0; font-size: 22px; background: rgba(20, 24, 32, 0.7); z-index: 20; }
+.menu-screen { background: rgba(0, 0, 0, 0.75); align-items: flex-start; z-index: 30; }
+.menu-card { margin: auto 0; }
+.menu-section { border-top: 1px solid #2a2f3a; padding-top: 10px; margin-top: 12px; display: grid; gap: 10px; }
+.menu-section h2 { font-size: 1rem; margin: 0; color: var(--muted); }
+.toggle, .slider, .select { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.toggle input { width: 22px; height: 22px; }
+.slider input { flex: 1; max-width: 55%; }
+select { font: inherit; color: var(--fg); background: #222a36; border: 1px solid #3a4352; border-radius: 8px; padding: 8px; min-height: 44px; }
+button.danger { background: #5c1f1f; border-color: #8a3030; }
+[hidden] { display: none !important; }
