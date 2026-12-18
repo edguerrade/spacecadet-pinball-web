@@ -226,6 +226,11 @@ EMSCRIPTEN_KEEPALIVE const char* web_get_state()
 	return json.c_str();
 }
 
+EMSCRIPTEN_KEEPALIVE void web_reset_timing()
+{
+	winmain::WebResetTiming();
+}
+
 // Touch controls: binding is a GameBindings value (0..5 are the table actions).
 EMSCRIPTEN_KEEPALIVE void web_input(int binding, int down)
 {

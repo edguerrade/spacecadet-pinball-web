@@ -2,7 +2,9 @@ import './styles.css';
 import { loadEngine } from './engine';
 import { renderImportScreen } from './ui/import-screen';
 import { unlockAudio } from './audio/unlock';
-import { writeDataSet, clearDataSet, requestPersistentStorage } from './data/store';
+import { writeDataSet, clearDataSet, requestPersistentStorage, persistAll } from './data/store';
+import { installLifecycle } from './ui/lifecycle';
+import type { TouchController } from './ui/touch';
 import { renderMenu } from './ui/menu';
 import { Command } from './bridge';
 import { getLocale, setLocale, t } from './i18n';
@@ -38,7 +40,10 @@ async function boot() {
         location.reload();
       },
     });
+    let touchController: TouchController | null = null;
+    installLifecycle(engine.bridge, () => persistAll(engine), () => touchController, () => menu.open());
     setupTouch(engine.bridge, (touch) => {
+      touchController = touch;
       menu.setTouch(touch);
       engine.bridge.command(Command.SetHideImGuiMenu, 1);
     });
