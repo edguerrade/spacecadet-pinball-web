@@ -1,5 +1,9 @@
 #include "pch.h"
 #include "render.h"
+#include "layout.h"
+#ifdef __EMSCRIPTEN__
+#include "web_bridge.h"
+#endif
 
 #include "fullscrn.h"
 #include "GroupData.h"
@@ -455,6 +459,28 @@ void render::SpriteViewer(bool* show)
 void render::PresentVScreen()
 {
 	vscreen->BlitToTexture();
+
+#ifdef __EMSCRIPTEN__
+	{
+		// Web: board and sidebar are placed independently (portrait support).
+		int outW, outH;
+		SDL_GetRendererOutputSize(winmain::Renderer, &outW, &outH);
+		auto boardW = static_cast<int>(round(vscreen->Width * (static_cast<float>(pb::MainTable->Width) / vscreen->Width)));
+		auto l = ComputeLayout(outW, outH, vscreen->Width, vscreen->Height, boardW, true);
+		auto scaleX = l.board.w / boardW;
+		auto scaleY = l.board.h / vscreen->Height;
+		SDL_Rect srcBoard{0, 0, boardW, vscreen->Height};
+		SDL_Rect srcSide{boardW, 0, vscreen->Width - boardW, vscreen->Height};
+		SDL_FRect dstBoard{l.board.x + offset_x * scaleX, l.board.y + offset_y * scaleY, l.board.w, l.board.h};
+		SDL_FRect dstSide{l.sidebar.x, l.sidebar.y, l.sidebar.w, l.sidebar.h};
+		SDL_RenderCopyF(winmain::Renderer, vscreen->Texture, &srcBoard, &dstBoard);
+		SDL_RenderCopyF(winmain::Renderer, vscreen->Texture, &srcSide, &dstSide);
+		web::OnLayout(l.board.x, l.board.y, l.board.w, l.board.h);
+		if (options::Options.DebugOverlay)
+			DebugOverlay::DrawOverlay();
+		return;
+	}
+#endif
 
 	if (offset_x == 0 && offset_y == 0)
 	{

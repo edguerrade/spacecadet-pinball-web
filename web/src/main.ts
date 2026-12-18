@@ -7,6 +7,7 @@ import { getLocale, setLocale, t } from './i18n';
 import { prepareMusic } from './audio/music';
 import { showNotice } from './ui/notice';
 import { setupTouch } from './ui/touch-setup';
+import { installResize } from './ui/resize';
 
 setLocale(getLocale());
 
@@ -30,6 +31,7 @@ async function boot() {
     if (music !== null && music !== 'ok') showNotice(t('music.unavailable'));
     setupTouch(engine.bridge);
     engine.start();
+    installResize((w, h, dpr) => engine.bridge.resize(w, h, dpr));
   };
 
   if (engine.hasGameData()) {
