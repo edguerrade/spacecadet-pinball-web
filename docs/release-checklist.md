@@ -38,6 +38,7 @@ Plataformas: Android Chrome (P1), iPhone Safari en el navegador (P2) y como app 
 | Escribir el nombre de una puntuación máxima (teclado virtual) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Funciona sin conexión tras la primera visita | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Aviso de actualización tras desplegar una versión nueva | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Mando (gamepad): flippers, lanzador y menú. El port SDL2 de Emscripten incluye el driver `SDL_JOYSTICK_EMSCRIPTEN`, que usa la Gamepad API; no se ha probado con un mando real | ☐ | — | — | ☐ | ☐ | ☐ |
 | Borrar datos y volver a la pantalla de importación | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Los acentos del español se ven bien en el juego | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 
