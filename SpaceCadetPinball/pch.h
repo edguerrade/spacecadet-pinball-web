@@ -98,9 +98,17 @@ inline size_t pgm_save(int width, int height, char* data, FILE* outfile)
 	return n;
 }
 
+#ifdef SCP_TEST_HOOKS
+#include "test_rand.h"
+#endif
+
 inline float RandFloat()
 {
+#ifdef SCP_TEST_HOOKS
+	return static_cast<float>(scp::TestRand() / static_cast<double>(0x7fffffff));
+#else
 	return static_cast<float>(std::rand() / static_cast<double>(RAND_MAX));
+#endif
 }
 
 template <typename T>
@@ -140,5 +148,10 @@ constexpr const char* PlatformDataPaths[2] =
 };
 
 constexpr float Pi = 3.14159265358979323846f;
+
+#ifdef SCP_TEST_HOOKS
+// Same random sequence on desktop and web for the physics regression.
+#define rand() ::scp::TestRand()
+#endif
 
 #endif //PCH_H

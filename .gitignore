@@ -321,3 +321,7 @@ web/test-results/
 web/playwright-report/
 .superpowers/
 web/public/timidity/
+build-regression/
+build-web-regression/
+build-hooks/
+build-tests/

@@ -1,5 +1,9 @@
 #include "pch.h"
 #include "winmain.h"
+#ifdef SCP_TEST_HOOKS
+#include "score.h"
+#include "TPinballTable.h"
+#endif
 #ifdef __EMSCRIPTEN__
 #include "web_bridge.h"
 #endif
@@ -265,6 +269,22 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 			pb::toggle_demo();
 		else
 			pb::replay_level(false);
+
+#ifdef SCP_TEST_HOOKS
+		// Physics regression: a seeded demo game, stepped without rendering.
+		if (auto regression = strstr(lpCmdLine, "-regression="))
+		{
+			auto frames = std::atoi(regression + strlen("-regression="));
+			scp::TestSrand(1);
+			pb::replay_level(true);
+			for (int i = 0; i < frames; i++)
+				pb::frame(1000.0f / 120.0f);
+			auto table = pb::MainTable;
+			printf("REGRESSION score=%d ball=%d\n", table->CurScoreStruct->Score, table->BallCount);
+			fflush(stdout);
+			std::exit(0);
+		}
+#endif
 
 #ifdef __EMSCRIPTEN__
 		// The browser drives the loop; WinMain never returns from here.

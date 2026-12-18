@@ -1,5 +1,5 @@
 # Pure C++ unit tests (no SDL needed).
-foreach(name frame_scheduler layout)
+foreach(name frame_scheduler layout test_rand)
     add_executable(${name}_test ${name}_test.cpp)
     target_include_directories(${name}_test PRIVATE ${CMAKE_SOURCE_DIR}/SpaceCadetPinball)
     target_compile_options(${name}_test PRIVATE -UNDEBUG)

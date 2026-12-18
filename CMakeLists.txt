@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/bin)
 
 option(SCP_BUILD_TESTS "Build the pure C++ unit tests only" OFF)
+option(SCP_TEST_HOOKS "Add the -regression=<N> physics test hook" OFF)
 if(SCP_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests/cpp)
@@ -210,6 +211,9 @@ if(EMSCRIPTEN)
 endif()
 
 add_executable(SpaceCadetPinball ${SOURCE_FILES})
+if(SCP_TEST_HOOKS)
+    target_compile_definitions(SpaceCadetPinball PRIVATE SCP_TEST_HOOKS)
+endif()
 
 if(EMSCRIPTEN)
     scp_configure_web_target(SpaceCadetPinball)
