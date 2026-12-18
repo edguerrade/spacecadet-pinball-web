@@ -23,3 +23,5 @@ button.primary { background: var(--accent); border-color: var(--accent); }
 .status .ok { color: #9be79b; font-weight: 600; }
 details { margin: 12px 0; }
 summary { cursor: pointer; color: var(--accent); }
+.notice { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  background: var(--panel); border: 1px solid #3a4352; border-radius: 8px; padding: 10px 14px; max-width: 90vw; z-index: 50; }

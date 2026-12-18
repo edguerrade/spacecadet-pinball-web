@@ -3,7 +3,9 @@ import { loadEngine } from './engine';
 import { renderImportScreen } from './ui/import-screen';
 import { unlockAudio } from './audio/unlock';
 import { writeDataSet, requestPersistentStorage } from './data/store';
-import { getLocale, setLocale } from './i18n';
+import { getLocale, setLocale, t } from './i18n';
+import { prepareMusic } from './audio/music';
+import { showNotice } from './ui/notice';
 
 setLocale(getLocale());
 
@@ -22,8 +24,14 @@ async function boot() {
     location.reload();
   });
 
-  if (engine.hasGameData()) {
+  const startGame = async () => {
+    const music = await prepareMusic(engine.fs);
+    if (music !== null && music !== 'ok') showNotice(t('music.unavailable'));
     engine.start();
+  };
+
+  if (engine.hasGameData()) {
+    await startGame();
     return;
   }
   renderImportScreen(ui, async (result) => {
@@ -31,7 +39,7 @@ async function boot() {
     await engine.syncFs();
     requestPersistentStorage();
     ui.replaceChildren();
-    engine.start();
+    await startGame();
   });
 }
 

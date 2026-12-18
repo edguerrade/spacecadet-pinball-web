@@ -21,5 +21,6 @@
   "import.other": "Elegir otros archivos",
   "kind.3dpb": "3D Pinball",
   "kind.fulltilt": "Full Tilt! Pinball",
-  "kind.fulltilt-demo": "la demo de Full Tilt! Pinball"
+  "kind.fulltilt-demo": "la demo de Full Tilt! Pinball",
+  "music.unavailable": "La música no está disponible: no se han podido descargar los instrumentos (hace falta conexión la primera vez)."
 }

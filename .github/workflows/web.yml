@@ -44,6 +44,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - name: Fetch FreePats instrument bank
+        run: bash tools/fetch-freepats.sh
       - run: npm ci
         working-directory: web
       - name: Unit tests
