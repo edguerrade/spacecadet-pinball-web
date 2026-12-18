@@ -1347,8 +1347,8 @@ void winmain::pause(bool toggle)
 void winmain::Restart()
 {
 #ifdef __EMSCRIPTEN__
-	// No in-process restart in the browser: reload the page.
-	EM_ASM(location.reload());
+	// No in-process restart in the browser: save, persist and reload the page.
+	web::RequestRestart();
 	return;
 #endif
 	restart = true;

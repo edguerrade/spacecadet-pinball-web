@@ -2,8 +2,8 @@
 import type { CreatePinball, EmscriptenFS, PinballModule } from './emscripten';
 import { createBridge, type Bridge } from './bridge';
 
-export const DATA_DIR = '/data';
-export const PREFS_DIR = '/libsdl'; // SDL_GetPrefPath() lives under /libsdl in Emscripten
+import { DATA_DIR, PREFS_DIR } from './engine-paths';
+export { DATA_DIR, PREFS_DIR };
 
 export interface Engine {
   module: PinballModule;

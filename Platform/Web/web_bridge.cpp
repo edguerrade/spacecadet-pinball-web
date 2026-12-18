@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "web_bridge.h"
+#include "options.h"
 
 EM_JS(void, web_dispatch_js, (const char* name, const char* jsonDetail), {
 	var detail = JSON.parse(UTF8ToString(jsonDetail));
@@ -46,8 +47,27 @@ void web::OnFrame(WebGameState state)
 	}
 	if (state != lastState)
 	{
+		if (state == WebGameState::GameOver && lastState == WebGameState::Playing)
+		{
+			// A game just ended: high scores may have changed.
+			options::SaveAll();
+			web_dispatch_js("sync", "{}");
+		}
 		lastState = state;
 		auto json = "{\"state\":" + std::to_string(static_cast<int>(state)) + "}";
 		web_dispatch_js("state", json.c_str());
 	}
+}
+
+void web::RequestRestart()
+{
+	options::SaveAll();
+	web_dispatch_js("restart", "{}");
+}
+
+extern "C" {
+EMSCRIPTEN_KEEPALIVE void web_save()
+{
+	options::SaveAll();
+}
 }

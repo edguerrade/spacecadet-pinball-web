@@ -18,4 +18,6 @@ namespace web
 	// Called once per frame; emits `pinball:ready` on the first call and
 	// `pinball:state` whenever the state changes.
 	void OnFrame(WebGameState state);
+	// Saves settings and asks the shell to persist storage and reload.
+	void RequestRestart();
 }

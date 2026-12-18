@@ -194,6 +194,16 @@ void options::uninit()
 	}
 }
 
+void options::SaveAll()
+{
+	// Same as uninit(), plus an immediate .ini write: on the web there is no
+	// orderly shutdown, so settings must reach the file system explicitly.
+	uninit();
+	auto& io = ImGui::GetIO();
+	if (io.IniFilename)
+		ImGui::SaveIniSettingsToDisk(io.IniFilename);
+}
+
 
 int options::get_int(LPCSTR lpValueName, int defaultValue)
 {
