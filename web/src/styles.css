@@ -1,0 +1,18 @@
+:root { color-scheme: dark; --fg: #e8e8e8; --muted: #9aa; --accent: #3a7bd5; --panel: rgba(16, 18, 24, 0.94); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--fg);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden;
+  overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; outline: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui > * { pointer-events: auto; }
+.screen { position: absolute; inset: 0; overflow: auto; display: flex; align-items: center; justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: #05070c; }
+.card { width: min(560px, 100%); background: var(--panel); border: 1px solid #2a2f3a; border-radius: 12px; padding: 20px; }
+h1 { font-size: 1.4rem; margin: 0 0 12px; }
+button, .button { font: inherit; color: var(--fg); background: #222a36; border: 1px solid #3a4352; border-radius: 8px;
+  padding: 10px 14px; cursor: pointer; min-height: 44px; }
+button.primary { background: var(--accent); border-color: var(--accent); }
+.muted { color: var(--muted); font-size: 0.9rem; }
+.error { color: #ff8a80; }
+.warning { color: #ffd180; }
