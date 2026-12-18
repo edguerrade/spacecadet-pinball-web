@@ -1,4 +1,5 @@
 #pragma once
+#include "frame_scheduler.h"
 #include "gdrv.h"
 
 enum class GameBindings;
@@ -112,5 +113,15 @@ private:
 	static void RenderFrameTimeDialog();
 	static void HybridSleep(DurationMs seconds);
 	static void MainLoop();
+	static void RenderFrame();
+#ifdef __EMSCRIPTEN__
+public:
+	static void WebFrame();
+	static void WebResetTiming();
+private:
+	static FrameScheduler WebScheduler;
+	static TimePoint WebLastFrame;
+	static bool WebTimingReset;
+#endif
 	static void ImGuiMenuItemWShortcut(GameBindings binding, bool selected = false);
 };

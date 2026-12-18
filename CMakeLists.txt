@@ -6,6 +6,13 @@ set(CMAKE_CXX_STANDARD 11)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/bin)
 
+option(SCP_BUILD_TESTS "Build the pure C++ unit tests only" OFF)
+if(SCP_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests/cpp)
+    return()
+endif()
+
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/CMakeModules")
 
 # On Windows, set paths to SDL-devel packages here

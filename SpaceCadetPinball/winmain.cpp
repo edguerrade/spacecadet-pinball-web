@@ -263,6 +263,11 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 		else
 			pb::replay_level(false);
 
+#ifdef __EMSCRIPTEN__
+		// The browser drives the loop; WinMain never returns from here.
+		WebResetTiming();
+		emscripten_set_main_loop(WebFrame, 0, 1);
+#endif
 		MainLoop();
 
 		options::uninit();
@@ -372,23 +377,7 @@ void winmain::MainLoop()
 
 			if (UpdateToFrameCounter >= UpdateToFrameRatio)
 			{
-				if (Options.HideCursor && CursorIdleCounter <= 0)
-					ImGui::SetMouseCursor(ImGuiMouseCursor_None);
-				ImGui_ImplSDL2_NewFrame();
-				ImGui_Render_NewFrame();
-				ImGui::NewFrame();
-				RenderUi();
-
-				SDL_RenderClear(Renderer);
-				// Alternative clear hack, clear might fail on some systems
-				// Todo: remove original clear, if save for all platforms
-				SDL_RenderFillRect(Renderer, nullptr);
-				render::PresentVScreen();
-
-				ImGui::Render();
-				ImGui_Render_RenderDrawData(ImGui::GetDrawData());
-
-				SDL_RenderPresent(Renderer);
+				RenderFrame();
 				frameCounter++;
 				UpdateToFrameCounter -= UpdateToFrameRatio;
 			}
@@ -451,6 +440,64 @@ void winmain::MainLoop()
 		printf("SDL Error: ^ Previous Error Repeated %u Times\n", PrevSdlErrorCount);
 	}
 }
+
+void winmain::RenderFrame()
+{
+	if (Options.HideCursor && CursorIdleCounter <= 0)
+		ImGui::SetMouseCursor(ImGuiMouseCursor_None);
+	ImGui_ImplSDL2_NewFrame();
+	ImGui_Render_NewFrame();
+	ImGui::NewFrame();
+	RenderUi();
+
+	SDL_RenderClear(Renderer);
+	// Alternative clear hack, clear might fail on some systems
+	// Todo: remove original clear, if save for all platforms
+	SDL_RenderFillRect(Renderer, nullptr);
+	render::PresentVScreen();
+
+	ImGui::Render();
+	ImGui_Render_RenderDrawData(ImGui::GetDrawData());
+
+	SDL_RenderPresent(Renderer);
+}
+
+#ifdef __EMSCRIPTEN__
+FrameScheduler winmain::WebScheduler{1000.0 / 120};
+winmain::TimePoint winmain::WebLastFrame{};
+bool winmain::WebTimingReset = true;
+
+void winmain::WebResetTiming()
+{
+	WebScheduler.Reset();
+	WebTimingReset = true;
+}
+
+void winmain::WebFrame()
+{
+	// One browser animation frame: events, fixed physics steps, one render.
+	ProcessWindowMessages();
+
+	auto now = Clock::now();
+	auto elapsed = WebTimingReset ? 0.0 : DurationMs(now - WebLastFrame).count();
+	WebLastFrame = now;
+	WebTimingReset = false;
+	WebScheduler.SetStepMs(TargetFrameTime.count());
+
+	auto steps = WebScheduler.Advance(elapsed);
+	if (has_focus)
+	{
+		for (int i = 0; i < steps; i++)
+		{
+			if (!single_step && !no_time_loss)
+				pb::frame(static_cast<float>(WebScheduler.StepMs()));
+			no_time_loss = false;
+		}
+	}
+	RenderFrame();
+	CursorIdleCounter = std::max(CursorIdleCounter - static_cast<int>(elapsed), 0);
+}
+#endif
 
 void winmain::RenderUi()
 {
@@ -1289,6 +1336,11 @@ void winmain::pause(bool toggle)
 
 void winmain::Restart()
 {
+#ifdef __EMSCRIPTEN__
+	// No in-process restart in the browser: reload the page.
+	EM_ASM(location.reload());
+	return;
+#endif
 	restart = true;
 	SDL_Event event{SDL_QUIT};
 	SDL_PushEvent(&event);
