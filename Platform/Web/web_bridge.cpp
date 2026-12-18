@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "web_bridge.h"
 #include "options.h"
+#include "pb.h"
 
 EM_JS(void, web_dispatch_js, (const char* name, const char* jsonDetail), {
 	var detail = JSON.parse(UTF8ToString(jsonDetail));
@@ -69,5 +70,17 @@ extern "C" {
 EMSCRIPTEN_KEEPALIVE void web_save()
 {
 	options::SaveAll();
+}
+
+// Touch controls: binding is a GameBindings value (0..5 are the table actions).
+EMSCRIPTEN_KEEPALIVE void web_input(int binding, int down)
+{
+	if (binding < ~GameBindings::Min || binding >= ~GameBindings::Max)
+		return;
+	auto b = static_cast<GameBindings>(binding);
+	if (down)
+		pb::BindingDown(b);
+	else
+		pb::BindingUp(b);
 }
 }

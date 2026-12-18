@@ -4,6 +4,7 @@
 class TEdgeSegment;
 struct ray_type;
 struct GameInput;
+enum class GameBindings;
 class TPinballTable;
 class DatFile;
 class TBall;
@@ -71,6 +72,9 @@ public:
 	static void loose_focus();
 	static void InputUp(GameInput input);
 	static void InputDown(GameInput input);
+	// Game action entry points (touch controls); same effect as a bound key.
+	static void BindingDown(GameBindings binding);
+	static void BindingUp(GameBindings binding);
 	static void launch_ball();
 	static void end_game();
 	static void high_scores();
@@ -85,4 +89,6 @@ private:
 	static bool demo_mode;
 	static float IdleTimerMs;
 	static float BallToBallCollision(const ray_type& ray, const TBall& ball, TEdgeSegment** edge, float collisionDistance);
+	static void ApplyBindingDown(GameBindings binding);
+	static void ApplyBindingUp(GameBindings binding);
 };
