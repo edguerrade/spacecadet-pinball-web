@@ -1,6 +1,7 @@
 import './styles.css';
 import { loadEngine } from './engine';
 import { renderImportScreen } from './ui/import-screen';
+import { unlockAudio } from './audio/unlock';
 import { writeDataSet, requestPersistentStorage } from './data/store';
 import { getLocale, setLocale } from './i18n';
 
@@ -14,6 +15,7 @@ async function boot() {
   engine.bridge.on('ready', () => ((window as any).__pinballReady = true));
   // Test/debug handle: lets end-to-end tests drive the engine.
   (window as any).__pinballEngine = engine;
+  unlockAudio(engine.module);
   engine.bridge.on('sync', () => engine.syncFs());
   engine.bridge.on('restart', async () => {
     await engine.syncFs();
