@@ -1,3 +1,21 @@
 #pragma once
 // Bridge between the game engine and the web shell (JavaScript).
-// Only compiled in the Emscripten build.
+// Only compiled in the Emscripten build. C++ -> JS notifications are dispatched
+// as `pinball:<name>` CustomEvents on window; JS -> C++ calls are the extern "C"
+// web_* exports defined in web_bridge.cpp.
+
+enum class WebGameState : int
+{
+	Idle = 0,
+	Playing = 1,
+	Paused = 2,
+	GameOver = 3,
+};
+
+namespace web
+{
+	void OnError(const char* title, const char* message);
+	// Called once per frame; emits `pinball:ready` on the first call and
+	// `pinball:state` whenever the state changes.
+	void OnFrame(WebGameState state);
+}

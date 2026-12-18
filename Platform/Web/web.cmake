@@ -6,7 +6,7 @@ set(WEB_SOURCE_FILES
         ${CMAKE_CURRENT_LIST_DIR}/web_bridge.cpp
         ${CMAKE_CURRENT_LIST_DIR}/web_bridge.h
 )
-include_directories(${CMAKE_CURRENT_LIST_DIR})
+include_directories(${CMAKE_CURRENT_LIST_DIR} ${CMAKE_CURRENT_LIST_DIR}/../../SpaceCadetPinball)
 
 function(scp_configure_web_target target)
     target_link_options(${target} PRIVATE

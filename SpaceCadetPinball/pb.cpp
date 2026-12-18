@@ -1,5 +1,8 @@
 #include "pch.h"
 #include "pb.h"
+#ifdef __EMSCRIPTEN__
+#include "web_bridge.h"
+#endif
 
 
 #include "control.h"
@@ -770,7 +773,11 @@ std::string pb::make_path_name(const std::string& fileName)
 void pb::ShowMessageBox(Uint32 flags, LPCSTR title, LPCSTR message)
 {
 	fprintf(flags == SDL_MESSAGEBOX_ERROR ? stderr : stdout, "BL error: %s\n%s\n", title, message);
+#ifdef __EMSCRIPTEN__
+	web::OnError(title, message);
+#else
 	SDL_ShowSimpleMessageBox(flags, title, message, winmain::MainWindow);
+#endif
 }
 
 float pb::BallToBallCollision(const ray_type& ray, const TBall& ball, TEdgeSegment** edge, float collisionDistance)

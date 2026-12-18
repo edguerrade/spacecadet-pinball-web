@@ -1,5 +1,8 @@
 #include "pch.h"
 #include "winmain.h"
+#ifdef __EMSCRIPTEN__
+#include "web_bridge.h"
+#endif
 
 #include "control.h"
 #include "EmbeddedData.h"
@@ -495,6 +498,13 @@ void winmain::WebFrame()
 		}
 	}
 	RenderFrame();
+
+	auto state = single_step
+		             ? WebGameState::Paused
+		             : pb::game_mode == GameModes::InGame
+		             ? WebGameState::Playing
+		             : WebGameState::GameOver;
+	web::OnFrame(state);
 	CursorIdleCounter = std::max(CursorIdleCounter - static_cast<int>(elapsed), 0);
 }
 #endif
