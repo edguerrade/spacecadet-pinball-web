@@ -32,8 +32,12 @@ endif()
 # SDL2main is not needed
 set(SDL2_BUILDING_LIBRARY ON)
 
-find_package(SDL2 REQUIRED)
-FIND_PACKAGE(SDL2_mixer REQUIRED)
+if(EMSCRIPTEN)
+    include(${CMAKE_CURRENT_LIST_DIR}/Platform/Web/web.cmake)
+else()
+    find_package(SDL2 REQUIRED)
+    FIND_PACKAGE(SDL2_mixer REQUIRED)
+endif()
 
 include_directories(${SDL2_INCLUDE_DIR} ${SDL2_MIXER_INCLUDE_DIR})
 get_property(dirs DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY INCLUDE_DIRECTORIES)
@@ -194,7 +198,15 @@ if(WIN32)
     list(APPEND SOURCE_FILES SpaceCadetPinball/SpaceCadetPinball.rc)
 endif(WIN32)
 
+if(EMSCRIPTEN)
+    list(APPEND SOURCE_FILES ${WEB_SOURCE_FILES})
+endif()
+
 add_executable(SpaceCadetPinball ${SOURCE_FILES})
+
+if(EMSCRIPTEN)
+    scp_configure_web_target(SpaceCadetPinball)
+endif()
 
 # Skip pch on foreign code
 set_source_files_properties(

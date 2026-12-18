@@ -28,6 +28,8 @@
 #include <cstring>
 #include <string>
 #include <thread>
+#include <functional>
+#include <new>
 #include <map>
 #include <unordered_map>
 #include <initializer_list>
@@ -124,6 +126,9 @@ inline FILE* fopenu(const char* path, const char* opt)
 constexpr const char* PlatformDataPaths[2] = 
 {
 	#ifdef _WIN32
+	nullptr
+	#elif defined(__EMSCRIPTEN__)
+	"/data/",
 	nullptr
 	#else
 	"/usr/local/share/SpaceCadetPinball/",
