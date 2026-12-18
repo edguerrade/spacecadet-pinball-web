@@ -11,6 +11,7 @@ export function setupTouch(bridge: Bridge, onCreate: (c: TouchController) => voi
     document.body.insertBefore(root, document.getElementById('ui'));
     controller = new TouchController(root, (a, d) => bridge.input(a, d), loadTouchOptions());
     bridge.on('layout', (d) => d?.board && controller!.setBoard(d.board));
+    bridge.on('dialog', (d) => controller!.setPassThrough(Boolean(d?.open)));
     onCreate(controller);
   };
   if (matchMedia('(pointer: coarse)').matches) create();

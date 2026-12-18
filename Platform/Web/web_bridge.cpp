@@ -66,6 +66,15 @@ void web::OnFrame(WebGameState state)
 	}
 }
 
+void web::OnDialog(bool open)
+{
+	static bool last = false;
+	if (open == last)
+		return;
+	last = open;
+	web_dispatch_js("dialog", open ? "{\"open\":true}" : "{\"open\":false}");
+}
+
 static float DevicePixelRatio = 1;
 
 void web::OnLayout(float x, float y, float w, float h)

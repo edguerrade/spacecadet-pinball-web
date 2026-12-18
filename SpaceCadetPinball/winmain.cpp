@@ -526,6 +526,7 @@ void winmain::WebFrame()
 		             ? WebGameState::Playing
 		             : WebGameState::GameOver;
 	web::OnFrame(state);
+	web::OnDialog(ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel));
 	CursorIdleCounter = std::max(CursorIdleCounter - static_cast<int>(elapsed), 0);
 }
 #endif

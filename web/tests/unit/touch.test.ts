@@ -107,4 +107,26 @@ describe('TouchController', () => {
     c.setOptions({ swapSides: true });
     expect(JSON.parse(localStorage.getItem('scp.touch')!).swapSides).toBe(true);
   });
+
+  it('while an engine dialog is open, taps reach the canvas and held flippers are released', () => {
+    const c = make();
+    pointer('pointerdown', root, 1, 50);
+    c.setPassThrough(true);
+    expect(calls).toEqual([['left', true], ['left', false]]);
+    expect(root.style.pointerEvents).toBe('none');
+    expect(root.querySelector<HTMLElement>('.touch-layer')!.hidden).toBe(true);
+    c.setPassThrough(false);
+    expect(root.style.pointerEvents).toBe('');
+    expect(root.querySelector<HTMLElement>('.touch-layer')!.hidden).toBe(false);
+  });
+
+  it('closing a dialog does not re-enable controls that were disabled for another reason', () => {
+    const c = make();
+    c.setEnabled(false);
+    c.setPassThrough(true);
+    c.setPassThrough(false);
+    expect(root.querySelector<HTMLElement>('.touch-layer')!.hidden).toBe(true);
+    pointer('pointerdown', root, 1, 50);
+    expect(calls).toEqual([]);
+  });
 });

@@ -18,6 +18,8 @@ namespace web
 	// Called once per frame; emits `pinball:ready` on the first call and
 	// `pinball:state` whenever the state changes.
 	void OnFrame(WebGameState state);
+	// An engine dialog (ImGui modal) opened or closed; the shell lets taps through to it.
+	void OnDialog(bool open);
 	// Board rectangle in window pixels; emits `pinball:layout` (CSS pixels) when it changes.
 	void OnLayout(float x, float y, float w, float h);
 	// Saves settings and asks the shell to persist storage and reload.

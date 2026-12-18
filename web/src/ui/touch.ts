@@ -31,6 +31,7 @@ export function loadTouchOptions(): TouchOptions {
 export class TouchController {
   private pointers = new Map<number, Action>();
   private enabled = true;
+  private passThrough = false;
   private layer: HTMLElement;
   private buttons: Record<'plunger' | 'nudgeLeft' | 'nudgeRight' | 'nudgeUp', HTMLButtonElement>;
   private listeners: [EventTarget, string, EventListener][] = [];
@@ -73,8 +74,23 @@ export class TouchController {
 
   setEnabled(on: boolean): void {
     this.enabled = on;
-    this.layer.hidden = !on;
-    if (!on) this.releaseAll();
+    this.refresh();
+  }
+
+  /** While the engine shows a dialog, taps go to the canvas instead of the controls. */
+  setPassThrough(on: boolean): void {
+    this.passThrough = on;
+    this.root.style.pointerEvents = on ? 'none' : '';
+    this.refresh();
+  }
+
+  private get active() {
+    return this.enabled && !this.passThrough;
+  }
+
+  private refresh() {
+    this.layer.hidden = !this.active;
+    if (!this.active) this.releaseAll();
   }
 
   /** Positions the buttons relative to the table (CSS pixels). */
@@ -116,7 +132,7 @@ export class TouchController {
   }
 
   private down(e: PointerEvent) {
-    if (!this.enabled || this.pointers.has(e.pointerId)) return;
+    if (!this.active || this.pointers.has(e.pointerId)) return;
     e.preventDefault?.();
     const a = this.actionFor(e);
     const already = this.isHeld(a);
