@@ -52,5 +52,12 @@
   "menu.deleteConfirm": "¿Borrar los archivos del juego guardados en este navegador? Tendrás que volver a elegirlos.",
   "menu.reloadNote": "El cambio se aplica recargando la página.",
   "update.available": "Hay una versión nueva",
-  "update.reload": "Recargar"
+  "update.reload": "Recargar",
+  "about.title": "Acerca de",
+  "about.legal": "No afiliado a Microsoft. 3D Pinball y Space Cadet son marcas de sus propietarios. Este sitio no incluye ni distribuye archivos del juego.",
+  "about.engine": "Motor: decompilación de código abierto",
+  "about.music": "Instrumentos MIDI:",
+  "about.privacy": "Tus archivos, opciones y puntuaciones no salen de tu dispositivo.",
+  "about.version": "Versión",
+  "ios.hint": "Para jugar a pantalla completa en el iPhone: Compartir → Añadir a pantalla de inicio."
 }

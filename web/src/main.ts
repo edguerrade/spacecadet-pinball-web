@@ -13,6 +13,8 @@ import { showNotice } from './ui/notice';
 import { setupTouch } from './ui/touch-setup';
 import { installResize } from './ui/resize';
 import { setupServiceWorker } from './ui/update-toast';
+import { buildAboutSection, buildFullscreenToggle, shouldShowIosInstallHint } from './ui/about';
+import { el } from './ui/dom';
 
 setLocale(getLocale());
 setupServiceWorker();
@@ -42,6 +44,10 @@ async function boot() {
         location.reload();
       },
     });
+    const fullscreen = buildFullscreenToggle();
+    if (fullscreen) menu.addSection(() => el('section', { className: 'menu-section' }, el('h2', { textContent: t('menu.display') }), buildFullscreenToggle()!));
+    menu.addSection(() => buildAboutSection(__APP_COMMIT__));
+    if (shouldShowIosInstallHint()) showNotice(t('ios.hint'), 10000);
     let touchController: TouchController | null = null;
     installLifecycle(engine.bridge, () => persistAll(engine), () => touchController, () => menu.open());
     setupTouch(engine.bridge, (touch) => {

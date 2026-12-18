@@ -121,3 +121,27 @@ Tested with: macOS Ventura (Apple Silicon) with Xcode Command Line Tools 14 & ma
 I did not find it, decompiled game worked in x64 mode on the first try.\
 It was either lost in decompilation or introduced in x64 port/not present in x86 build.\
 Based on public description of the bug (no ball collision), I guess that the bug was in `TEdgeManager::TestGridBox`
+
+## Web version (browser, mobile and installable PWA)
+
+The `web/` folder contains a browser port built with Emscripten. It runs on desktop and phones
+(touch controls, portrait and landscape), can be installed as an app and works offline.
+
+**No game data is included or served.** Players choose their own original files (the `Pinball`
+folder from Windows XP and earlier, or the Full Tilt! Pinball CD); they are stored only in the
+browser (IndexedDB) and never uploaded. The repository refuses game data (`tools/check-no-game-data.sh`).
+
+Build and run locally (needs emsdk, see `.emsdk-version`, and Node 22):
+
+```sh
+bash tools/build-web.sh          # engine -> web/public/engine
+bash tools/fetch-freepats.sh     # MIDI instrument bank (FreePats, GPL-2.0+) -> web/public/timidity
+cd web && npm ci && npm run dev  # http://localhost:5173
+```
+
+Tests: `ctest` (C++, configure with `-DSCP_BUILD_TESTS=ON`), `npm test` (unit) and
+`npx playwright test` (end-to-end) in `web/`. Tests that need real game data are skipped unless
+`TEST_DATA_DIR` points to a folder with your own files; they never run in CI.
+
+Known limitation: game languages that need an external font (Arabic, Greek, Hebrew, Japanese,
+Korean, Russian, Chinese) are not offered in the web version yet.
