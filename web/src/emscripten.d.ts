@@ -23,4 +23,8 @@ export interface PinballModule {
   SDL2?: { audioContext?: AudioContext };
 }
 
+export interface ModuleOptions {
+  onAbort?: (what: unknown) => void;
+}
+
 export type CreatePinball = (opts: Record<string, unknown>) => Promise<PinballModule>;

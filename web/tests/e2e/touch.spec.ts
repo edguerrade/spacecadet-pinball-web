@@ -1,4 +1,5 @@
 import { test, expect, devices } from '@playwright/test';
+import { ignoreEngineErrors } from './helpers/ignore-engine-errors';
 
 function fakeDat(): Buffer {
   const b = Buffer.alloc(200);
@@ -9,6 +10,7 @@ function fakeDat(): Buffer {
 test.use({ ...devices['Pixel 7'] });
 
 test('on a phone the touch controls appear and send actions to the engine', async ({ page }) => {
+  await ignoreEngineErrors(page);
   await page.goto('./');
   await page.locator('input[data-input="files"]').setInputFiles([
     { name: 'PINBALL.DAT', mimeType: 'application/octet-stream', buffer: fakeDat() },

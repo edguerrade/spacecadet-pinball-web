@@ -799,7 +799,7 @@ void pb::ShowMessageBox(Uint32 flags, LPCSTR title, LPCSTR message)
 {
 	fprintf(flags == SDL_MESSAGEBOX_ERROR ? stderr : stdout, "BL error: %s\n%s\n", title, message);
 #ifdef __EMSCRIPTEN__
-	web::OnError(title, message);
+	web::OnError(flags == SDL_MESSAGEBOX_ERROR, title, message);
 #else
 	SDL_ShowSimpleMessageBox(flags, title, message, winmain::MainWindow);
 #endif

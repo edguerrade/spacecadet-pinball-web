@@ -89,3 +89,33 @@ describe('web menu', () => {
     expect(q('[data-role="high-scores"]').textContent).toContain('ANA');
   });
 });
+
+describe('engine failure', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    setLocale('es');
+  });
+
+  it('shows the error with a way to delete the data, without calling the stopped engine', async () => {
+    const { bridge, store, menu } = setup();
+    bridge.command.mockClear();
+    menu.showError('El juego no ha podido cargar los datos.');
+    expect(q('[data-screen="menu"]').hidden).toBe(false);
+    expect(q('[data-role="engine-error"]').textContent).toBe('El juego no ha podido cargar los datos.');
+    expect(bridge.command).not.toHaveBeenCalled();
+    expect(bridge.getState).not.toHaveBeenCalled();
+    vi.stubGlobal('confirm', () => true);
+    byText('Borrar datos del juego').click();
+    await Promise.resolve();
+    expect(store.clear).toHaveBeenCalled();
+  });
+
+  it('the menu button keeps showing the error afterwards', () => {
+    const { bridge, menu } = setup();
+    menu.showError('x');
+    q('[data-screen="menu"]').hidden = true;
+    q('[data-role="menu-button"]').click();
+    expect(q('[data-role="engine-error"]')).not.toBeNull();
+    expect(bridge.getState).not.toHaveBeenCalled();
+  });
+});

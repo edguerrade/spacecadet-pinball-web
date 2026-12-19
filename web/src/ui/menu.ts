@@ -21,6 +21,8 @@ export interface Menu {
   setTouch(touch: MenuTouch | null): void;
   /** Extra sections (e.g. About) appended at the end of the panel. */
   addSection(build: () => HTMLElement): void;
+  /** The engine stopped (e.g. damaged data): show why and offer to delete the data. */
+  showError(message: string): void;
 }
 
 const section = (title: string, ...children: Node[]) => el('section', { className: 'menu-section' }, el('h2', { textContent: title }), ...children);
@@ -53,6 +55,21 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
   screen.dataset.screen = 'menu';
   root.append(button, screen);
   const extras: (() => HTMLElement)[] = [];
+
+  let failure: string | null = null;
+  const deleteButton = () => {
+    const del = el('button', { type: 'button', className: 'danger', textContent: t('menu.deleteData') });
+    del.onclick = async () => {
+      if (!window.confirm(t('menu.deleteConfirm'))) return;
+      await store.clear();
+    };
+    return del;
+  };
+  const buildFailure = (message: string) => {
+    const text = el('p', { textContent: message });
+    text.dataset.role = 'engine-error';
+    panel.replaceChildren(el('h1', { textContent: t('menu.title') }), text, deleteButton());
+  };
 
   const build = (s: GameState) => {
     const players = select('players', t('menu.players'), [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], String(s.players || 1), () => {});
@@ -123,17 +140,20 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
     scoresBox.dataset.role = 'high-scores';
     parts.push(section(t('menu.highScores'), scoresBox));
 
-    const del = el('button', { type: 'button', className: 'danger', textContent: t('menu.deleteData') });
-    del.onclick = async () => {
-      if (!window.confirm(t('menu.deleteConfirm'))) return;
-      await store.clear();
-    };
-    parts.push(section(t('menu.data'), del));
+    parts.push(section(t('menu.data'), deleteButton()));
     for (const x of extras) parts.push(x());
     panel.replaceChildren(...parts);
   };
 
   const open = () => {
+    if (failure !== null) {
+      // The engine is stopped: do not call into it.
+      touch?.setEnabled(false);
+      buildFailure(failure);
+      screen.hidden = false;
+      button.hidden = false;
+      return;
+    }
     bridge.command(Command.Pause, 1);
     touch?.setEnabled(false);
     build(bridge.getState());
@@ -153,5 +173,9 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
     close,
     setTouch: (tc) => (touch = tc),
     addSection: (b) => extras.push(b),
+    showError: (message) => {
+      failure = message;
+      open();
+    },
   };
 }

@@ -56,6 +56,7 @@ async function boot() {
       menu.setTouch(touch);
       engine.bridge.command(Command.SetHideImGuiMenu, 1);
     });
+    engine.bridge.on('error', (d) => d?.fatal && menu.showError(t('engine.failed')));
     engine.start(regressionArgs(location.search));
     installResize((w, h, dpr) => engine.bridge.resize(w, h, dpr));
   };

@@ -37,9 +37,9 @@ static std::string JsonEscape(const char* text)
 	return out;
 }
 
-void web::OnError(const char* title, const char* message)
+void web::OnError(bool fatal, const char* title, const char* message)
 {
-	auto json = std::string("{\"title\":\"") + JsonEscape(title) + "\",\"message\":\"" + JsonEscape(message) + "\"}";
+	auto json = std::string("{\"fatal\":") + (fatal ? "true" : "false") + ",\"title\":\"" + JsonEscape(title) + "\",\"message\":\"" + JsonEscape(message) + "\"}";
 	web_dispatch_js("error", json.c_str());
 }
 

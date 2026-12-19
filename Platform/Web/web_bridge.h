@@ -14,7 +14,8 @@ enum class WebGameState : int
 
 namespace web
 {
-	void OnError(const char* title, const char* message);
+	// `fatal`: the engine stops (an SDL error box); otherwise a warning.
+	void OnError(bool fatal, const char* title, const char* message);
 	// Called once per frame; emits `pinball:ready` on the first call and
 	// `pinball:state` whenever the state changes.
 	void OnFrame(WebGameState state);

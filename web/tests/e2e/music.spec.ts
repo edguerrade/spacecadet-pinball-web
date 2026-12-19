@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { ignoreEngineErrors } from './helpers/ignore-engine-errors';
 
 function fakeDat(): Buffer {
   const b = Buffer.alloc(200);
@@ -12,6 +13,7 @@ function song(): Buffer {
 }
 
 test('the instruments used by the songs are downloaded before the engine starts', async ({ page }) => {
+  await ignoreEngineErrors(page);
   const patchRequests: string[] = [];
   page.on('request', (r) => r.url().endsWith('.pat') && patchRequests.push(r.url()));
   await page.goto('./');

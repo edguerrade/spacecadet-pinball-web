@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { ignoreEngineErrors } from './helpers/ignore-engine-errors';
 
 function fakeDat(): Buffer {
   const b = Buffer.alloc(200);
@@ -7,6 +8,7 @@ function fakeDat(): Buffer {
 }
 
 test('returning from the background shows the pause menu', async ({ page }) => {
+  await ignoreEngineErrors(page);
   await page.goto('./');
   await page.locator('input[data-input="files"]').setInputFiles([
     { name: 'PINBALL.DAT', mimeType: 'application/octet-stream', buffer: fakeDat() },
