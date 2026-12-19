@@ -14,6 +14,7 @@
 #include "winmain.h"
 #include "DebugOverlay.h"
 #include "proj.h"
+#include "TTextBox.h"
 
 std::vector<render_sprite*> render::sprite_list, render::ball_list;
 zmap_header_type* render::background_zmap;
@@ -461,9 +462,41 @@ LayoutRects render::WebLayout(int outW, int outH, int& boardW)
 {
 	boardW = static_cast<int>(round(vscreen->Width * (static_cast<float>(pb::MainTable->Width) / vscreen->Width)));
 	float aspect = 0;
+	CompactPanel panel{};
+	const CompactPanel* compact = nullptr;
 	if (options::Options.TopDownView)
+	{
 		aspect = ComputeTopDownView(proj::GetPerspective(), boardW, vscreen->Height).aspect;
-	return ComputeLayout(outW, outH, vscreen->Width, vscreen->Height, boardW, true, aspect);
+		// Portrait: only the score row, ball count and text boxes, so the table gets the
+		// room. Each piece is the black inside of its box (4 px around it); the ball
+		// count keeps its "BALL" label. Their frames are drawn by PresentVScreen.
+		auto table = pb::MainTable;
+		auto score = table->PlayerScores[0].ScoreStruct;
+		auto player = table->ScorePlayerNumber1, ball = table->ScoreBallcount;
+		if (score && player && ball && pb::InfoTextBox && pb::MissTextBox)
+		{
+			const float m = 4;
+			auto box = [m](int x, int y, int w, int h)
+			{
+				return LayoutRect{x - m, y - m, w + 2 * m, h + 2 * m};
+			};
+			panel.scoreRow = box(player->OffsetX, player->OffsetY, score->OffsetX + score->Width - player->OffsetX,
+			                     score->Height);
+			panel.ball = box(ball->OffsetX - 4 * ball->Width, ball->OffsetY, 5 * ball->Width, ball->Height);
+			auto info = pb::InfoTextBox, mission = pb::MissTextBox;
+			panel.info = box(info->OffsetX, info->OffsetY, info->Width, info->Height);
+			panel.mission = box(mission->OffsetX, mission->OffsetY, mission->Width, mission->Height);
+			// The page's sound and menu buttons at the top right (styles.css: 8 px from the
+			// edge or the safe area, 44 px tall, 108 px wide together).
+			const auto ratio = web::PixelRatio(), safeTop = web::SafeAreaTop();
+			panel.reserveW = 112 * ratio;
+			panel.reserveH = (std::max(8.0f, safeTop) + 44) * ratio;
+			panel.top = safeTop * ratio;
+			panel.gap = 8 * ratio;
+			compact = &panel;
+		}
+	}
+	return ComputeLayout(outW, outH, vscreen->Width, vscreen->Height, boardW, true, aspect, compact);
 }
 #endif
 
@@ -506,7 +539,34 @@ void render::PresentVScreen()
 			SDL_Rect srcBoard{0, 0, boardW, vscreen->Height};
 			SDL_RenderCopyF(winmain::Renderer, vscreen->Texture, &srcBoard, &dstBoard);
 		}
-		SDL_RenderCopyF(winmain::Renderer, vscreen->Texture, &srcSide, &dstSide);
+		if (l.pieceCount > 0)
+		{
+			// Compact panel: each piece in a bevelled frame like the original panel's.
+			const auto t = std::max(2.0f, 3 * web::PixelRatio());
+			for (int i = 0; i < l.pieceCount; i++)
+			{
+				auto& d = l.pieces[i].dst;
+				SDL_FRect outer{d.x - t, d.y - t, d.w + 2 * t, d.h + 2 * t};
+				SDL_SetRenderDrawColor(winmain::Renderer, 96, 96, 96, 255);
+				SDL_RenderFillRectF(winmain::Renderer, &outer);
+				SDL_FRect light[2] = {{outer.x, outer.y, outer.w, t / 2}, {outer.x, outer.y, t / 2, outer.h}};
+				SDL_SetRenderDrawColor(winmain::Renderer, 200, 200, 200, 255);
+				SDL_RenderFillRectsF(winmain::Renderer, light, 2);
+			}
+			SDL_SetRenderDrawColor(winmain::Renderer, 0, 0, 0, 255);
+			for (int i = 0; i < l.pieceCount; i++)
+			{
+				auto& p = l.pieces[i];
+				SDL_Rect src{
+					static_cast<int>(p.src.x), static_cast<int>(p.src.y), static_cast<int>(p.src.w),
+					static_cast<int>(p.src.h)
+				};
+				SDL_FRect dst{p.dst.x, p.dst.y, p.dst.w, p.dst.h};
+				SDL_RenderCopyF(winmain::Renderer, vscreen->Texture, &src, &dst);
+			}
+		}
+		else
+			SDL_RenderCopyF(winmain::Renderer, vscreen->Texture, &srcSide, &dstSide);
 		web::OnLayout(l.board.x, l.board.y, l.board.w, l.board.h);
 		if (options::Options.DebugOverlay)
 			DebugOverlay::DrawOverlay();

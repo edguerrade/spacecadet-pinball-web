@@ -19,7 +19,7 @@ import { showNotice } from './ui/notice';
 import { setupTouch } from './ui/touch-setup';
 import { installTextInput } from './ui/text-input';
 import { installMuteButton } from './ui/mute-button';
-import { installResize } from './ui/resize';
+import { installResize, safeAreaTop } from './ui/resize';
 import { installWakeLock } from './ui/wake-lock';
 import { maybeShowTouchHelp } from './ui/touch-help';
 import { setupServiceWorker } from './ui/update-toast';
@@ -88,7 +88,7 @@ async function boot() {
     engine.start(regressionArgs(location.search));
     // After start: the engine's audio exists now, so a saved mute applies at once.
     installMuteButton(engine.bridge);
-    installResize((w, h, dpr) => engine.bridge.resize(w, h, dpr));
+    installResize((w, h, dpr, top) => engine.bridge.resize(w, h, dpr, top), window, safeAreaTop());
   };
 
   if (engine.hasGameData()) {

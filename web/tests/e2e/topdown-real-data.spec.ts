@@ -65,7 +65,7 @@ test.describe('with real game data: top-down view', () => {
     await expect.poll(() => boardAspect(page)).toBeCloseTo(375 / 416, 1);
   });
 
-  test('on a phone in portrait the top-down board sits at the bottom with the panel above', async ({ browser }) => {
+  test('on a phone in portrait the top-down board takes the full width under a compact panel', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     const page = await ctx.newPage();
     await loadGame(page);
@@ -76,8 +76,9 @@ test.describe('with real game data: top-down view', () => {
     await expect.poll(() => boardAspect(page)).toBeCloseTo(0.58, 1);
     const b = await page.evaluate(() => (window as any).__board);
     expect(b.y + b.h).toBeCloseTo(844, 0);
-    expect(b.x).toBeGreaterThanOrEqual(0);
-    expect(b.x + b.w).toBeLessThanOrEqual(390.5);
+    // The compact score panel leaves the table the full width of the phone.
+    expect(b.w).toBeCloseTo(390, 0);
+    expect(b.x).toBeCloseTo(0, 0);
     if (SHOTS) {
       await page.waitForTimeout(500);
       await page.screenshot({ path: `${SHOTS}/topdown-phone.png` });

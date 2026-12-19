@@ -145,6 +145,17 @@ void web::OnTextInput(bool active)
 }
 
 static float DevicePixelRatio = 1;
+static float SafeTop = 0;
+
+float web::PixelRatio()
+{
+	return DevicePixelRatio;
+}
+
+float web::SafeAreaTop()
+{
+	return SafeTop;
+}
 
 void web::OnLayout(float x, float y, float w, float h)
 {
@@ -175,12 +186,14 @@ EMSCRIPTEN_KEEPALIVE void web_save()
 	SaveSettingsAndScores();
 }
 
-// Window size in CSS pixels and the device pixel ratio; the canvas is sized in device pixels.
-EMSCRIPTEN_KEEPALIVE void web_resize(int cssW, int cssH, float dpr)
+// Window size in CSS pixels, the device pixel ratio and the safe area at the top (CSS
+// pixels); the canvas is sized in device pixels.
+EMSCRIPTEN_KEEPALIVE void web_resize(int cssW, int cssH, float dpr, float safeTop)
 {
 	if (!winmain::MainWindow || cssW <= 0 || cssH <= 0)
 		return;
 	DevicePixelRatio = dpr > 0 ? dpr : 1;
+	SafeTop = safeTop > 0 ? safeTop : 0;
 	SDL_SetWindowSize(winmain::MainWindow, static_cast<int>(cssW * DevicePixelRatio),
 	                  static_cast<int>(cssH * DevicePixelRatio));
 	fullscrn::window_size_changed();

@@ -54,8 +54,8 @@ export interface Bridge {
   /** Presses or releases a table action (flipper, plunger, nudge). */
   input(action: Action, down: boolean): void;
   on(evt: BridgeEvent, cb: (detail: any) => void): () => void;
-  /** Window size in CSS pixels plus devicePixelRatio. */
-  resize(cssW: number, cssH: number, dpr: number): void;
+  /** Window size in CSS pixels plus devicePixelRatio and the safe area at the top (CSS pixels). */
+  resize(cssW: number, cssH: number, dpr: number, safeTop?: number): void;
   /** Forgets elapsed time (after the page was in the background). */
   resetTiming(): void;
   /** Writes options and high scores to the (in-memory) file system. */
@@ -78,7 +78,7 @@ export function createBridge(module: PinballModule | null, target: EventTarget =
     module ? module.cwrap(name, ret, args) : () => undefined;
   const save = call('web_save');
   const input = call('web_input', null, ['number', 'number']);
-  const resize = call('web_resize', null, ['number', 'number', 'number']);
+  const resize = call('web_resize', null, ['number', 'number', 'number', 'number']);
   const command = call('web_command', null, ['number', 'number']);
   const resetTiming = call('web_reset_timing');
   const getState = call('web_get_state', 'string', []);
@@ -98,7 +98,7 @@ export function createBridge(module: PinballModule | null, target: EventTarget =
     resetTiming: () => resetTiming(),
     command: (cmd, arg = 0) => command(cmd, arg),
     getState: () => JSON.parse(getState() ?? '{}'),
-    resize: (w, h, dpr) => resize(Math.round(w), Math.round(h), dpr),
+    resize: (w, h, dpr, safeTop = 0) => resize(Math.round(w), Math.round(h), dpr, safeTop),
     on(evt, cb) {
       const handler = (e: Event) => cb((e as CustomEvent).detail);
       target.addEventListener(`pinball:${evt}`, handler);

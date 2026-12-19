@@ -27,6 +27,10 @@ namespace web
 	void OnLayout(float x, float y, float w, float h);
 	// The table tilted (too many nudges); emits `pinball:tilt`. Notification only.
 	void OnTilt();
+	// Window pixels per CSS pixel (devicePixelRatio).
+	float PixelRatio();
+	// Safe area at the top of the window (the notch), in CSS pixels.
+	float SafeAreaTop();
 	// Saves settings and asks the shell to persist storage and reload.
 	void RequestRestart();
 }
