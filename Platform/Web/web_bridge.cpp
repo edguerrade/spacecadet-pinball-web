@@ -14,6 +14,16 @@ EM_JS(void, web_dispatch_js, (const char* name, const char* jsonDetail), {
 	window.dispatchEvent(new CustomEvent('pinball:' + UTF8ToString(name), {detail: detail}));
 });
 
+// Writes settings and the high-score table to the .ini in MEMFS. Upstream only writes
+// high scores in pb::uninit(), which never runs on the web (no orderly shutdown).
+static void SaveSettingsAndScores()
+{
+	// Before pb::init() has read the saved table, writing would wipe it with an empty one.
+	if (pb::MainTable)
+		high_score::write();
+	options::SaveAll();
+}
+
 static std::string JsonEscape(const char* text)
 {
 	std::string out;
@@ -57,7 +67,7 @@ void web::OnFrame(WebGameState state)
 		if (state == WebGameState::GameOver && lastState == WebGameState::Playing)
 		{
 			// A game just ended: high scores may have changed.
-			options::SaveAll();
+			SaveSettingsAndScores();
 			web_dispatch_js("sync", "{}");
 		}
 		lastState = state;
@@ -72,6 +82,13 @@ void web::OnDialog(bool open)
 	if (open == last)
 		return;
 	last = open;
+	if (!open)
+	{
+		// A dialog closed: the high-score name may just have been entered (after game
+		// over), or scores cleared, or options changed. Save and sync to IndexedDB.
+		SaveSettingsAndScores();
+		web_dispatch_js("sync", "{}");
+	}
 	web_dispatch_js("dialog", open ? "{\"open\":true}" : "{\"open\":false}");
 }
 
@@ -100,14 +117,14 @@ void web::OnLayout(float x, float y, float w, float h)
 
 void web::RequestRestart()
 {
-	options::SaveAll();
+	SaveSettingsAndScores();
 	web_dispatch_js("restart", "{}");
 }
 
 extern "C" {
 EMSCRIPTEN_KEEPALIVE void web_save()
 {
-	options::SaveAll();
+	SaveSettingsAndScores();
 }
 
 // Window size in CSS pixels and the device pixel ratio; the canvas is sized in device pixels.
@@ -141,9 +158,15 @@ enum class WebCommand : int
 // Quick mute: the music keeps playing at volume 0; Options.MusicVolume is kept.
 static bool MusicMuted = false;
 
+static int VolumeToPercent(int volume)
+{
+	return (volume * 100 + options::MaxVolume / 2) / options::MaxVolume;
+}
+
 static int PercentToVolume(int percent)
 {
-	return Clamp(percent, 0, 100) * options::MaxVolume / 100;
+	// Rounded both ways so a percent survives the trip through the engine's 0..128 scale.
+	return (Clamp(percent, 0, 100) * options::MaxVolume + 50) / 100;
 }
 
 EMSCRIPTEN_KEEPALIVE void web_command(int cmd, int arg)
@@ -210,6 +233,24 @@ EMSCRIPTEN_KEEPALIVE void web_command(int cmd, int arg)
 	default:
 		break;
 	}
+
+	// A saved option changed: write it now. Saving only when the page hides is not
+	// enough, because a reload or a closed tab ends the page before IndexedDB is written.
+	switch (static_cast<WebCommand>(cmd))
+	{
+	case WebCommand::SetPlayers:
+	case WebCommand::SetSounds:
+	case WebCommand::SetMusic:
+	case WebCommand::SetSoundVolume:
+	case WebCommand::SetMusicVolume:
+	case WebCommand::SetResolution:
+	case WebCommand::SetPrefer3DPB:
+		SaveSettingsAndScores();
+		web_dispatch_js("sync", "{}");
+		break;
+	default:
+		break;
+	}
 }
 
 // Snapshot of the state the web menu shows, as JSON.
@@ -224,8 +265,8 @@ EMSCRIPTEN_KEEPALIVE const char* web_get_state()
 	json += ",\"players\":" + std::to_string(opt.Players.V);
 	json += ",\"sounds\":" + std::string(opt.Sounds ? "true" : "false");
 	json += ",\"music\":" + std::string(opt.Music ? "true" : "false");
-	json += ",\"soundVolume\":" + std::to_string(opt.SoundVolume.V * 100 / options::MaxVolume);
-	json += ",\"musicVolume\":" + std::to_string(opt.MusicVolume.V * 100 / options::MaxVolume);
+	json += ",\"soundVolume\":" + std::to_string(VolumeToPercent(opt.SoundVolume.V));
+	json += ",\"musicVolume\":" + std::to_string(VolumeToPercent(opt.MusicVolume.V));
 	json += ",\"language\":" + std::to_string(static_cast<int>(current->Language));
 	json += ",\"languages\":[";
 	for (int i = 0; i < static_cast<int>(Lang::Max); i++)

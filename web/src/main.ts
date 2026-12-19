@@ -3,7 +3,7 @@ import './styles.css';
 import { loadEngine } from './engine';
 import { renderImportScreen } from './ui/import-screen';
 import { unlockAudio } from './audio/unlock';
-import { writeDataSet, clearDataSet, requestPersistentStorage, persistAll } from './data/store';
+import { writeDataSet, clearDataSet, requestPersistentStorage, persistAll, createSyncer } from './data/store';
 import { installLifecycle } from './ui/lifecycle';
 import type { TouchController } from './ui/touch';
 import { renderMenu } from './ui/menu';
@@ -26,6 +26,8 @@ async function boot() {
   const canvas = document.getElementById('canvas') as HTMLCanvasElement;
   const ui = document.getElementById('ui') as HTMLElement;
   const engine = await loadEngine(canvas);
+  // Every sync (option changes, game over, page hide, restart) goes through one queue.
+  engine.syncFs = createSyncer(engine.syncFs);
   engine.bridge.on('error', (d) => console.error('Engine error:', d.title, d.message));
   engine.bridge.on('ready', () => ((window as any).__pinballReady = true));
   // Test/debug handle: lets end-to-end tests drive the engine.

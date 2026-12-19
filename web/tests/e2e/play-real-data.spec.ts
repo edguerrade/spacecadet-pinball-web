@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { listFiles } from './helpers/game-files';
+import { playToHighScoreAndCheckSaved } from './helpers/high-score';
 
 const DATA_DIR = process.env.TEST_DATA_DIR;
 
@@ -57,5 +58,14 @@ test.describe('with real game data', () => {
     const after = await page.locator('canvas').screenshot();
     expect(Buffer.compare(before, after)).not.toBe(0);
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('with real game data: a full game', () => {
+  test.skip(!DATA_DIR, 'TEST_DATA_DIR not set: real-data tests only run locally');
+  test.setTimeout(240_000);
+
+  test('desktop: the high-score name typed in the web field is saved and survives a reload', async ({ page }) => {
+    await playToHighScoreAndCheckSaved(page, DATA_DIR!, 'WEBTEST', false);
   });
 });

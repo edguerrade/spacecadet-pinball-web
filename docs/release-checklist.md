@@ -1,7 +1,7 @@
 # Lista de comprobación de lanzamiento — Space Cadet Pinball Web
 
-Estado: **pendiente de las pruebas con datos del juego y en dispositivos reales.**
-Medido el 2026-12-18 sobre la rama `web-port`.
+Estado: **validado con los datos reales del juego en Chromium (escritorio y Pixel 7 emulado). Faltan las pruebas en dispositivos reales.**
+Presupuestos medidos el 2026-12-18; validación con datos reales el 2026-12-19, sobre `main`.
 
 ## 1. Presupuestos medidos
 
@@ -12,7 +12,7 @@ Medido el 2026-12-18 sobre la rama `web-port`.
 | Carga del motor, Chromium headless con CPU ×4, sin datos | orientativo | 1.ª visita 359 ms; 2.ª visita 147 ms | ✅ orientativo |
 | Arranque en segunda visita con datos, en un móvil de gama media | ≤ 3 s | — | ⛔ bloqueado: hacen falta datos y un dispositivo |
 | FPS en partida, media de 60 s | ≥ 58 | — | ⛔ bloqueado: hacen falta datos y un dispositivo |
-| Regresión de física, escritorio contra web (`TEST_DATA_DIR=… bash tools/physics-regression.sh`) | `MATCH` | — | ⛔ bloqueado: hacen falta datos |
+| Regresión de física, escritorio contra web (`TEST_DATA_DIR=… bash tools/physics-regression.sh`) | `MATCH` | `MATCH` con 2 000 pasos (27 500 puntos, bola 3) y con 20 000 pasos (1 136 250 puntos, bola 1) | ✅ |
 
 Cómo se midió el tamaño:
 
@@ -21,7 +21,29 @@ cd web && npx vite build
 cd dist && find . -type f ! -path './timidity/*' -exec sh -c 'gzip -9c "$1" | wc -c' _ {} \; | awk '{s+=$1} END {print s}'
 ```
 
-## 2. Pruebas manuales
+## 2. Validación con los datos reales del juego
+
+Hecha en Chromium con los archivos de una instalación original, que nunca entran en el repositorio. Las pruebas automáticas con datos solo se ejecutan en local: `TEST_DATA_DIR=/ruta/a/los/archivos npx playwright test`.
+
+| Comprobación | Cómo | Estado |
+|---|---|---|
+| La partida arranca y el lanzador saca la bola (unos 6 s tras empezar llega la bola al carril) | `play-real-data.spec.ts` y capturas en escritorio, vertical y horizontal | ✅ |
+| Flippers y lanzador con teclado | prueba con Playwright | ✅ |
+| Efectos de sonido audibles | nivel RMS medido en el `AudioContext` | ✅ |
+| Música audible; el deslizador baja el nivel; 🔇 lo deja en 0 y 🔊 lo recupera | `audio-real-data.spec.ts` | ✅ tras arreglar el fallo 1 |
+| Partida completa hasta la puntuación máxima; el nombre se escribe en el campo web y sigue tras recargar, en escritorio | `play-real-data.spec.ts` | ✅ tras arreglar el fallo 2 |
+| Lo mismo en un Pixel 7 emulado, tocando el campo | `high-score-phone-real-data.spec.ts` | ✅ tras arreglar el fallo 2 |
+| Volúmenes cambiados en el menú web siguen tras una recarga normal; los jugadores se aplican con «Nueva partida» | `options-real-data.spec.ts` | ✅ tras arreglar los fallos 3 y 4 |
+| Sin errores 404 al arrancar con datos | sondeo de respuestas | ✅ |
+
+Fallos encontrados y arreglados:
+
+1. **La música no sonaba.** `timidity.cfg` se escribía donde SDL_mixer no lo busca; ahora va a `/etc/timidity.cfg`.
+2. **Las puntuaciones máximas se perdían al recargar.** El juego original solo las guarda al cerrarse (`pb::uninit`), y en la web no hay cierre ordenado. Ahora se guardan al terminar la partida, al cerrar cualquier diálogo del juego (el nombre se escribe después del fin de partida) y al guardar desde el shell.
+3. **Las opciones cambiadas en el menú se perdían al recargar.** Solo se guardaban al ocultar la página, y la escritura en IndexedDB no termina antes de que el navegador descargue la página. Ahora el motor guarda y sincroniza en cuanto cambia una opción; las sincronizaciones se encolan para no solaparse.
+4. **Un 30 % de volumen volvía como 29 %.** La conversión a la escala 0–128 del motor truncaba; ahora redondea en los dos sentidos.
+
+## 3. Pruebas manuales en dispositivos
 
 Plataformas: Android Chrome (P1), iPhone Safari en el navegador (P2) y como app instalada (P3), y escritorio con Chrome (P4), Firefox (P5) y Safari (P6).
 
@@ -54,7 +76,11 @@ Ya cubierto por tests automáticos sin datos del juego (Vitest y Playwright en C
 - pausa en segundo plano;
 - modo sin conexión.
 
-## 3. Antes de publicar
+## 4. Para la próxima iteración
+
+- Adaptar los menús y los controles web (menú, deslizadores, botones táctiles, campo del nombre, botón 🔊/🔇) a la estética del juego.
+
+## 5. Antes de publicar
 
 - Abrir una tarea por cada presupuesto o prueba que no pase.
 - Para publicar, hay que crear el repositorio en GitHub y activar Pages con origen "GitHub Actions". El merge a `main` lo despliega la CI (`.github/workflows/web.yml`).

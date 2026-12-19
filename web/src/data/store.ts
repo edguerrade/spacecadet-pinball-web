@@ -49,3 +49,29 @@ export async function requestPersistentStorage(): Promise<boolean> {
     return false;
   }
 }
+
+// Serializes IndexedDB syncs: the engine asks for one on every option change (a slider
+// drag sends many), and overlapping FS.syncfs calls are unsafe. While one runs, any
+// number of new requests become a single follow-up sync, which every caller awaits.
+export function createSyncer(syncFs: () => Promise<void>): () => Promise<void> {
+  let running: Promise<void> | null = null;
+  let queued: Promise<void> | null = null;
+  const run = (): Promise<void> => {
+    running = syncFs().finally(() => {
+      running = null;
+    });
+    return running;
+  };
+  return () => {
+    if (!running) return run();
+    if (!queued) {
+      queued = running
+        .catch(() => {})
+        .then(() => {
+          queued = null;
+          return run();
+        });
+    }
+    return queued;
+  };
+}

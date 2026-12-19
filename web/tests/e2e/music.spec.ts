@@ -25,7 +25,7 @@ test('the instruments used by the songs are downloaded before the engine starts'
   await expect.poll(() => patchRequests.length).toBe(2);
   expect(patchRequests.some((u) => u.includes('000_Acoustic_Grand_Piano.pat'))).toBe(true);
   const cfg = await page.evaluate(() =>
-    new TextDecoder().decode((window as any).__pinballEngine.fs.readFile('/etc/timidity/timidity.cfg')),
+    new TextDecoder().decode((window as any).__pinballEngine.fs.readFile('/etc/timidity.cfg')),
   );
   expect(cfg).toContain('0 Tone_000/000_Acoustic_Grand_Piano.pat');
   expect(cfg).toContain('drumset 0');

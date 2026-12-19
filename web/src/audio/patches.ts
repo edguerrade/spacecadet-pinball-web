@@ -1,5 +1,6 @@
-// Downloads the GUS patches a song needs into /etc/timidity and writes timidity.cfg.
-// Timidity (inside SDL_mixer) reads that config when the engine opens audio.
+// Downloads the GUS patches a song needs into /etc/timidity and writes /etc/timidity.cfg.
+// Timidity (inside SDL_mixer) reads that config when the engine opens audio; SDL_mixer
+// only looks for /etc/timidity.cfg or /etc/timidity/freepats.cfg, so the path matters.
 import type { EmscriptenFS } from '../emscripten';
 import type { Instruments } from './midi-scan';
 
@@ -14,6 +15,7 @@ export interface PatchManifest {
 export type PatchResult = 'ok' | 'partial' | 'failed';
 
 export const TIMIDITY_DIR = '/etc/timidity';
+export const TIMIDITY_CFG = '/etc/timidity.cfg';
 
 function mkdirp(fs: EmscriptenFS, path: string) {
   let dir = '';
@@ -69,7 +71,7 @@ export async function ensurePatches(
     '',
   ].join('\n');
   mkdirp(fs, TIMIDITY_DIR);
-  fs.writeFile(`${TIMIDITY_DIR}/timidity.cfg`, cfg);
+  fs.writeFile(TIMIDITY_CFG, cfg);
 
   if (wanted.length > 0 && loaded.length === 0) return 'failed';
   return loaded.length === wanted.length ? 'ok' : 'partial';

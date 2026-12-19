@@ -18,7 +18,7 @@ function fetchOk(fail: string[] = []) {
   return { fn: fn as unknown as typeof fetch, calls };
 }
 
-const cfg = (fs: ReturnType<typeof createMemFs>) => new TextDecoder().decode(fs.readFile('/etc/timidity/timidity.cfg'));
+const cfg = (fs: ReturnType<typeof createMemFs>) => new TextDecoder().decode(fs.readFile('/etc/timidity.cfg'));
 
 describe('ensurePatches', () => {
   it('downloads only the needed patches and writes a matching timidity.cfg', async () => {
