@@ -114,3 +114,8 @@ uint16_t proj::NormalizeDepth(float depth)
 	}
 	return result;
 }
+
+PerspectiveParams proj::GetPerspective()
+{
+	return {matrix.Row1.Y, matrix.Row1.Z, matrix.Row1.W, matrix.Row2.W, d_, centerx, centery};
+}

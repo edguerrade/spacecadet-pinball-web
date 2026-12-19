@@ -149,6 +149,16 @@ describe('web menu', () => {
     expect(commands).toContainEqual([Command.SetMusic, 0]);
   });
 
+  it('the top-down view switch reflects the state and toggles it', () => {
+    const { commands } = setup(state({ topDown: false }));
+    q('[data-role="menu-button"]').click();
+    const view = q('input[name="topDown"]') as HTMLInputElement;
+    expect(view.checked).toBe(false);
+    expect(view.closest('label')!.textContent).toContain('Vista cenital');
+    view.click();
+    expect(commands).toContainEqual([Command.SetTopDownView, 1]);
+  });
+
   it('delete data asks for confirmation first', async () => {
     const { store } = setup();
     q('[data-role="menu-button"]').click();

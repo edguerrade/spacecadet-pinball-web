@@ -1,5 +1,6 @@
 #pragma once
 #include "maths.h"
+#include "topdown_view.h"
 
 struct vector_type4
 {
@@ -29,6 +30,7 @@ public:
 	static vector3 ReverseXForm(const vector2i& vec);
 	static void recenter(float centerX, float centerY);
 	static uint16_t NormalizeDepth(float depth);
+	static PerspectiveParams GetPerspective();
 private:
 	static mat4_row_major matrix;
 	static float d_, centerx, centery;

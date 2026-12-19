@@ -184,11 +184,10 @@ void TTextBox::DrawImGui()
 	{
 		// Web: the board and the score panel are placed independently (the panel sits
 		// above the table in portrait), so follow the part this text box belongs to.
-		int outW, outH;
+		int outW, outH, boardW;
 		SDL_GetRendererOutputSize(winmain::Renderer, &outW, &outH);
 		auto vW = render::vscreen->Width, vH = render::vscreen->Height;
-		auto boardW = static_cast<int>(round(vW * (static_cast<float>(pb::MainTable->Width) / vW)));
-		auto l = ComputeLayout(outW, outH, vW, vH, boardW, true);
+		auto l = render::WebLayout(outW, outH, boardW);
 		auto r = MapVScreenRect(l, vW, vH, boardW, {
 			                        static_cast<float>(rect.x), static_cast<float>(rect.y),
 			                        static_cast<float>(rect.w), static_cast<float>(rect.h)

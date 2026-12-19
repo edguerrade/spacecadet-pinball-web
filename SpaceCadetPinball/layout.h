@@ -20,11 +20,17 @@ struct LayoutRects
 // Landscape (or portrait not allowed): the original side-by-side layout, scaled to fit
 // and centered. Portrait: the board fills the width (at most 70% of the height) and
 // sits at the bottom, near the thumbs; the sidebar fills the space above it.
-inline LayoutRects ComputeLayout(int winW, int winH, int vW, int vH, int boardW, bool allowPortrait)
+// boardAspect: width / height the board is drawn with (the top-down view changes it);
+// 0 keeps the board's own shape.
+inline LayoutRects ComputeLayout(int winW, int winH, int vW, int vH, int boardW, bool allowPortrait,
+                                 float boardAspect = 0)
 {
 	const auto W = static_cast<float>(winW), H = static_cast<float>(winH);
-	const auto vw = static_cast<float>(vW), vh = static_cast<float>(vH), bw = static_cast<float>(boardW);
-	const auto sw = vw - bw;
+	const auto vh = static_cast<float>(vH);
+	const auto sw = static_cast<float>(vW - boardW);
+	// Board width in virtual-screen pixels at the sidebar's scale.
+	const auto bw = boardAspect > 0 ? vh * boardAspect : static_cast<float>(boardW);
+	const auto vw = bw + sw;
 	LayoutRects out{};
 
 	if (!allowPortrait || winH <= winW)

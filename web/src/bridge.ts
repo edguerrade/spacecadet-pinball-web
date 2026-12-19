@@ -21,6 +21,7 @@ export enum Command {
   SetPrefer3DPB = 9,
   SetHideImGuiMenu = 10,
   SetMusicMuted = 11,
+  SetTopDownView = 12,
 }
 
 export interface GameState {
@@ -36,6 +37,8 @@ export interface GameState {
   resolution: number; // -1 = auto
   maxResolution: number;
   prefer3dpb: boolean;
+  /** The table is drawn seen from above (perspective undone). */
+  topDown?: boolean;
   fullTilt: boolean;
   highScores: { name: string; score: number }[];
   /** Key names for the gameplay actions, in KEY_ACTIONS order. */

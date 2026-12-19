@@ -220,18 +220,20 @@ export function renderMenu(root: HTMLElement, bridge: MenuBridge, touch: MenuTou
       ),
     );
 
+    const display: HTMLElement[] = [
+      toggle('topDown', t('menu.topDown'), !!s.topDown, (v) => bridge.command(Command.SetTopDownView, v ? 1 : 0)),
+      el('p', { className: 'muted', textContent: t('menu.topDownNote') }),
+    ];
     if (s.fullTilt && s.maxResolution > 0) {
       const res: [string, string][] = [['-1', t('menu.resolutionAuto')], ['0', '640×480'], ['1', '800×600'], ['2', '1024×768']];
-      parts.push(
-        section(
-          t('menu.display'),
-          select('resolution', t('menu.resolution'), res.slice(0, s.maxResolution + 2), String(s.resolution), (v) =>
-            bridge.command(Command.SetResolution, Number(v)),
-          ),
-          el('p', { className: 'muted', textContent: t('menu.reloadNote') }),
+      display.push(
+        select('resolution', t('menu.resolution'), res.slice(0, s.maxResolution + 2), String(s.resolution), (v) =>
+          bridge.command(Command.SetResolution, Number(v)),
         ),
+        el('p', { className: 'muted', textContent: t('menu.reloadNote') }),
       );
     }
+    parts.push(section(t('menu.display'), ...display));
 
     const scores = el('ol', {}, ...(s.highScores ?? []).filter((h) => h.score > 0).map((h) => el('li', { textContent: `${h.name} — ${h.score.toLocaleString(getLocale())}` })));
     const scoresBox = el('div', {}, scores.children.length ? scores : el('p', { className: 'muted', textContent: t('menu.noScores') }));

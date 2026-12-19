@@ -292,4 +292,6 @@ struct optionsStruct
 	StringOption FontFileName;
 	StringOption Language;
 	BoolOption HideCursor;
+	// Web: draw the table seen from above (perspective undone), see topdown_view.h.
+	BoolOption TopDownView;
 };

@@ -456,6 +456,17 @@ void render::SpriteViewer(bool* show)
 	ImGui::End();
 }
 
+#ifdef __EMSCRIPTEN__
+LayoutRects render::WebLayout(int outW, int outH, int& boardW)
+{
+	boardW = static_cast<int>(round(vscreen->Width * (static_cast<float>(pb::MainTable->Width) / vscreen->Width)));
+	float aspect = 0;
+	if (options::Options.TopDownView)
+		aspect = ComputeTopDownView(proj::GetPerspective(), boardW, vscreen->Height).aspect;
+	return ComputeLayout(outW, outH, vscreen->Width, vscreen->Height, boardW, true, aspect);
+}
+#endif
+
 void render::PresentVScreen()
 {
 	vscreen->BlitToTexture();
@@ -463,17 +474,38 @@ void render::PresentVScreen()
 #ifdef __EMSCRIPTEN__
 	{
 		// Web: board and sidebar are placed independently (portrait support).
-		int outW, outH;
+		int outW, outH, boardW;
 		SDL_GetRendererOutputSize(winmain::Renderer, &outW, &outH);
-		auto boardW = static_cast<int>(round(vscreen->Width * (static_cast<float>(pb::MainTable->Width) / vscreen->Width)));
-		auto l = ComputeLayout(outW, outH, vscreen->Width, vscreen->Height, boardW, true);
-		auto scaleX = l.board.w / boardW;
+		auto l = WebLayout(outW, outH, boardW);
 		auto scaleY = l.board.h / vscreen->Height;
-		SDL_Rect srcBoard{0, 0, boardW, vscreen->Height};
+		auto scaleX = options::Options.TopDownView ? scaleY : l.board.w / boardW;
 		SDL_Rect srcSide{boardW, 0, vscreen->Width - boardW, vscreen->Height};
 		SDL_FRect dstBoard{l.board.x + offset_x * scaleX, l.board.y + offset_y * scaleY, l.board.w, l.board.h};
 		SDL_FRect dstSide{l.sidebar.x, l.sidebar.y, l.sidebar.w, l.sidebar.h};
-		SDL_RenderCopyF(winmain::Renderer, vscreen->Texture, &srcBoard, &dstBoard);
+		if (options::Options.TopDownView)
+		{
+			// The board seen from above: drawn through a mesh that undoes the perspective.
+			static TopDownMesh mesh;
+			static std::vector<SDL_Vertex> vertices;
+			auto persp = proj::GetPerspective();
+			BuildTopDownMesh(persp, ComputeTopDownView(persp, boardW, vscreen->Height), 24, 40, mesh);
+			vertices.resize(mesh.vertices.size());
+			const auto texW = static_cast<float>(vscreen->Width), texH = static_cast<float>(vscreen->Height);
+			for (size_t i = 0; i < mesh.vertices.size(); i++)
+			{
+				auto& m = mesh.vertices[i];
+				vertices[i].position = {dstBoard.x + m.u * dstBoard.w, dstBoard.y + m.v * dstBoard.h};
+				vertices[i].color = {255, 255, 255, 255};
+				vertices[i].tex_coord = {m.sx / texW, m.sy / texH};
+			}
+			SDL_RenderGeometry(winmain::Renderer, vscreen->Texture, vertices.data(), static_cast<int>(vertices.size()),
+			                   mesh.indices.data(), static_cast<int>(mesh.indices.size()));
+		}
+		else
+		{
+			SDL_Rect srcBoard{0, 0, boardW, vscreen->Height};
+			SDL_RenderCopyF(winmain::Renderer, vscreen->Texture, &srcBoard, &dstBoard);
+		}
 		SDL_RenderCopyF(winmain::Renderer, vscreen->Texture, &srcSide, &dstSide);
 		web::OnLayout(l.board.x, l.board.y, l.board.w, l.board.h);
 		if (options::Options.DebugOverlay)

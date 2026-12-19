@@ -42,6 +42,8 @@
   "menu.gameLanguage": "Idioma del juego",
   "menu.uiLanguage": "Idioma de la interfaz",
   "menu.display": "Pantalla",
+  "menu.topDown": "Vista cenital",
+  "menu.topDownNote": "Muestra la mesa vista desde arriba, sin perspectiva. Lo que tiene altura (rampas, tubos) se ve algo estirado.",
   "menu.resolution": "Resolución",
   "menu.resolutionAuto": "Automática",
   "menu.fullscreen": "Pantalla completa",

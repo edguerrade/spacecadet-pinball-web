@@ -152,6 +152,7 @@ optionsStruct options::Options
 	{"FontFileName", ""},
 	{"Language", translations::GetCurrentLanguage()->ShortName},
 	{"Hide Cursor", false},
+	{"Top Down View", false},
 };
 
 void options::InitPrimary()

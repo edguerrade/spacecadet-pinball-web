@@ -201,6 +201,7 @@ enum class WebCommand : int
 	SetPrefer3DPB,
 	SetHideImGuiMenu,
 	SetMusicMuted,
+	SetTopDownView,
 };
 
 // Quick mute: the music keeps playing at volume 0; Options.MusicVolume is kept.
@@ -278,6 +279,9 @@ EMSCRIPTEN_KEEPALIVE void web_command(int cmd, int arg)
 	case WebCommand::SetHideImGuiMenu:
 		winmain::WebHideImGuiMenu = arg != 0;
 		break;
+	case WebCommand::SetTopDownView:
+		opt.TopDownView = arg != 0;
+		break;
 	default:
 		break;
 	}
@@ -293,6 +297,7 @@ EMSCRIPTEN_KEEPALIVE void web_command(int cmd, int arg)
 	case WebCommand::SetMusicVolume:
 	case WebCommand::SetResolution:
 	case WebCommand::SetPrefer3DPB:
+	case WebCommand::SetTopDownView:
 		SaveSettingsAndScores();
 		web_dispatch_js("sync", "{}");
 		break;
@@ -361,6 +366,7 @@ EMSCRIPTEN_KEEPALIVE const char* web_get_state()
 	json += ",\"resolution\":" + std::to_string(opt.Resolution.V);
 	json += ",\"maxResolution\":" + std::to_string(pb::MainTable ? fullscrn::GetMaxResolution() : 0);
 	json += ",\"prefer3dpb\":" + std::string(opt.Prefer3DPBGameData ? "true" : "false");
+	json += ",\"topDown\":" + std::string(opt.TopDownView ? "true" : "false");
 	json += ",\"fullTilt\":" + std::string(pb::FullTiltMode ? "true" : "false");
 	json += ",\"keys\":" + KeysJson();
 	json += ",\"highScores\":[";

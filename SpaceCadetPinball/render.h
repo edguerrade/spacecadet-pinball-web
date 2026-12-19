@@ -2,6 +2,7 @@
 #include "gdrv.h"
 #include "maths.h"
 #include "zdrv.h"
+#include "layout.h"
 
 enum class VisualTypes : char
 {
@@ -53,6 +54,11 @@ public:
 	static void build_occlude_list();
 	static void SpriteViewer(bool* show);
 	static void PresentVScreen();
+#ifdef __EMSCRIPTEN__
+	// Web: where the board and the sidebar are drawn in a window of outW x outH (the
+	// panel text follows the same layout). boardW: board width in the virtual screen.
+	static LayoutRects WebLayout(int outW, int outH, int& boardW);
+#endif
 private:
 	static std::vector<render_sprite*> sprite_list, ball_list;
 	static int offset_x, offset_y;

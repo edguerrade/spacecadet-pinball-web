@@ -42,6 +42,8 @@
   "menu.gameLanguage": "Game language",
   "menu.uiLanguage": "Interface language",
   "menu.display": "Display",
+  "menu.topDown": "Top-down view",
+  "menu.topDownNote": "Shows the table seen from above, without perspective. Raised parts (ramps, tubes) look somewhat stretched.",
   "menu.resolution": "Resolution",
   "menu.resolutionAuto": "Automatic",
   "menu.fullscreen": "Full screen",
