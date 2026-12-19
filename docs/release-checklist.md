@@ -35,6 +35,7 @@ Hecha en Chromium con los archivos de una instalación original, que nunca entra
 | Lo mismo en un Pixel 7 emulado, tocando el campo | `high-score-phone-real-data.spec.ts` | ✅ tras arreglar el fallo 2 |
 | Volúmenes cambiados en el menú web siguen tras una recarga normal; los jugadores se aplican con «Nueva partida» | `options-real-data.spec.ts` | ✅ tras arreglar los fallos 3 y 4 |
 | Sin errores 404 al arrancar con datos | sondeo de respuestas | ✅ |
+| Importar el instalador original `.msi`: los 64 archivos del juego salen idénticos byte a byte a los de `msiextract`, la partida arranca y los datos siguen tras recargar | `msi.spec.ts` con `TEST_MSI=/ruta/al/instalador.msi` | ✅ |
 
 Fallos encontrados y arreglados:
 
@@ -52,6 +53,7 @@ Plataformas: Android Chrome (P1), iPhone Safari en el navegador (P2) y como app 
 | Importar una carpeta | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Importar archivos sueltos | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Importar un ZIP | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Importar el instalador original `.msi` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Partida completa, con sonido y música | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Botón 🔊/🔇: silencia la música sin pausar, la canción sigue por donde iba al reactivarla y el silencio se recuerda al recargar | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Multitáctil: los dos flippers a la vez, y un dedo que cruza la mitad | ☐ | ☐ | ☐ | — | — | — |
