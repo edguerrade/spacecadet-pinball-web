@@ -2,6 +2,7 @@
 import { Command, type Bridge, type GameState } from '../bridge';
 import { getLocale, setLocale, t, type Locale } from '../i18n';
 import type { TouchOptions } from './touch';
+import { showTouchHelp } from './touch-help';
 import { el } from './dom';
 
 // Game languages that need an external font (non-Latin scripts) are not offered.
@@ -126,6 +127,7 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
           toggle('swapSides', t('menu.swapSides'), o.swapSides, (v) => touch!.setOptions({ swapSides: v })),
           toggle('haptics', t('menu.haptics'), o.haptics, (v) => touch!.setOptions({ haptics: v })),
           slider('plungerScale', t('menu.plungerSize'), o.plungerScale, 0.75, 1.5, 0.25, (v) => touch!.setOptions({ plungerScale: v })),
+          helpButton(),
         ),
       );
     }
@@ -166,6 +168,16 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
     for (const x of extras) parts.push(x());
     panel.replaceChildren(...parts);
   };
+
+  // The help card over the paused game; closing it comes back to the menu.
+  function helpButton() {
+    const b = el('button', { type: 'button', textContent: t('help.open') });
+    b.onclick = () => {
+      screen.hidden = true;
+      showTouchHelp(root, null, () => (screen.hidden = false));
+    };
+    return b;
+  }
 
   const open = () => {
     if (failure !== null) {

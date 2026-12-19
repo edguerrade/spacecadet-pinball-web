@@ -9,6 +9,16 @@ function fakeDat(): Buffer {
 
 test.use({ ...devices['Pixel 7'] });
 
+// First visit on a touch screen: the "how to play" card comes first; closing it
+// hands the screen to the touch controls.
+async function closeHelp(page: import('@playwright/test').Page) {
+  const help = page.locator('.touch-help');
+  await expect(help).toBeVisible();
+  await expect(page.locator('[data-action="plunger"]')).toBeHidden();
+  await help.getByRole('button').tap();
+  await expect(help).toHaveCount(0);
+}
+
 test('on a phone the touch controls appear and send actions to the engine', async ({ page }) => {
   await ignoreEngineErrors(page);
   await page.goto('./');
@@ -16,6 +26,7 @@ test('on a phone the touch controls appear and send actions to the engine', asyn
     { name: 'PINBALL.DAT', mimeType: 'application/octet-stream', buffer: fakeDat() },
   ]);
   await page.getByRole('button', { name: /Jugar|Play/ }).tap();
+  await closeHelp(page);
   const plunger = page.locator('[data-action="plunger"]');
   await expect(plunger).toBeVisible();
   await page.evaluate(() => {
@@ -39,6 +50,7 @@ test('on a phone the high-score name can be typed with the on-screen keyboard', 
     { name: 'PINBALL.DAT', mimeType: 'application/octet-stream', buffer: fakeDat() },
   ]);
   await page.getByRole('button', { name: /Jugar|Play/ }).tap();
+  await closeHelp(page);
   await expect(page.locator('[data-action="plunger"]')).toBeVisible();
   await page.evaluate(() => {
     const b = (window as any).__pinballEngine.bridge;
@@ -54,4 +66,17 @@ test('on a phone the high-score name can be typed with the on-screen keyboard', 
   await page.keyboard.press('Backspace');
   await page.keyboard.press('Enter');
   expect(await page.evaluate(() => (window as any).__typed)).toEqual(['A', 'N', 'A', '<backspace>', '<enter>']);
+});
+
+test('the "how to play" card is shown only on the first visit', async ({ page }) => {
+  await ignoreEngineErrors(page);
+  await page.goto('./');
+  await page.locator('input[data-input="files"]').setInputFiles([
+    { name: 'PINBALL.DAT', mimeType: 'application/octet-stream', buffer: fakeDat() },
+  ]);
+  await page.getByRole('button', { name: /Jugar|Play/ }).tap();
+  await closeHelp(page);
+  await page.reload();
+  await expect(page.locator('[data-action="plunger"]')).toBeVisible();
+  await expect(page.locator('.touch-help')).toHaveCount(0);
 });

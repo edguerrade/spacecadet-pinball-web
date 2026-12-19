@@ -67,5 +67,14 @@
   "mute.off": "Activar música",
   "import.extracting": "Extrayendo el instalador…",
   "import.error.msi-read": "No se ha podido leer el instalador .msi. Prueba a subir los archivos sueltos.",
-  "import.error.msi-compression": "Este instalador usa una compresión que no se puede abrir aquí. Sube los archivos sueltos del juego."
+  "import.error.msi-compression": "Este instalador usa una compresión que no se puede abrir aquí. Sube los archivos sueltos del juego.",
+  "help.title": "Cómo se juega",
+  "help.zoneLeft": "◀ Flipper izquierdo",
+  "help.zoneRight": "Flipper derecho ▶",
+  "help.flippers": "Toca la mitad izquierda o derecha de la pantalla para mover cada flipper. Puedes usar los dos a la vez.",
+  "help.plunger": "Mantén pulsado el botón rojo y suéltalo para lanzar la bola: cuanto más lo mantengas, más fuerte sale.",
+  "help.nudge": "Los anillos ⇠ ⇡ ⇢ empujan la mesa. Si empujas demasiado, sale FALTA y pierdes la bola.",
+  "help.menu": "☰ pausa la partida y abre el menú.",
+  "help.close": "¡A jugar!",
+  "help.open": "Cómo se juega"
 }

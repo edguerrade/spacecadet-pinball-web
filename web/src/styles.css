@@ -90,6 +90,17 @@ summary { cursor: pointer; color: var(--dots); }
 .touch-nudgeRight { left: calc(var(--board-x) + var(--board-w) - 48px); }
 .touch-nudgeUp { left: calc(var(--board-x) + var(--board-w) / 2 - 22px); top: calc(var(--board-y) + var(--board-h) - 50px); }
 
+/* ---- First-time help for touch controls ---- */
+.touch-help { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px;
+  background: #000a; }
+.touch-help-zone { position: absolute; top: 0; bottom: 0; width: 50%; display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: max(24px, env(safe-area-inset-bottom)); border: 2px dashed #9a9a9a66; color: #e8e8e8;
+  font: 400 14px var(--font-label); text-shadow: 0 1px 2px #000; pointer-events: none; }
+.touch-help-zone.left { left: 0; }
+.touch-help-zone.right { right: 0; }
+.touch-help-card { position: relative; max-width: 360px; display: grid; gap: 10px; }
+.touch-help-card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 8px; line-height: 1.35; }
+
 /* ---- Web menu ---- */
 .menu-button { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right));
   width: 44px; height: 44px; padding: 0; font: 400 20px var(--font-label); z-index: 20; }

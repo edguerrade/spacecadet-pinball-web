@@ -40,6 +40,18 @@ describe('web menu', () => {
     expect(q('[data-screen="menu"]').hidden).toBe(false);
   });
 
+  it('"how to play" shows the help over the paused game and returns to the menu', () => {
+    const { commands } = setup();
+    q('[data-role="menu-button"]').click();
+    byText('Cómo se juega').click();
+    expect(q('[data-screen="menu"]').hidden).toBe(true);
+    expect(q('.touch-help')).not.toBeNull();
+    expect(commands).not.toContainEqual([Command.Pause, 0]);
+    (q('.touch-help button') as HTMLButtonElement).click();
+    expect(q('.touch-help')).toBeNull();
+    expect(q('[data-screen="menu"]').hidden).toBe(false);
+  });
+
   it('continue resumes and re-enables touch', () => {
     const { commands, touch } = setup();
     q('[data-role="menu-button"]').click();

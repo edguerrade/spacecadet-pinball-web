@@ -67,5 +67,14 @@
   "mute.off": "Unmute music",
   "import.extracting": "Extracting the installer…",
   "import.error.msi-read": "The .msi installer could not be read. Try uploading the loose files instead.",
-  "import.error.msi-compression": "This installer uses a compression that cannot be opened here. Upload the loose game files instead."
+  "import.error.msi-compression": "This installer uses a compression that cannot be opened here. Upload the loose game files instead.",
+  "help.title": "How to play",
+  "help.zoneLeft": "◀ Left flipper",
+  "help.zoneRight": "Right flipper ▶",
+  "help.flippers": "Tap the left or right half of the screen to move each flipper. You can use both at once.",
+  "help.plunger": "Hold the red button and let go to launch the ball: the longer you hold, the harder it goes.",
+  "help.nudge": "The ⇠ ⇡ ⇢ rings nudge the table. Nudge too much and you get a TILT and lose the ball.",
+  "help.menu": "☰ pauses the game and opens the menu.",
+  "help.close": "Let's play!",
+  "help.open": "How to play"
 }

@@ -20,6 +20,8 @@ import { setupTouch } from './ui/touch-setup';
 import { installTextInput } from './ui/text-input';
 import { installMuteButton } from './ui/mute-button';
 import { installResize } from './ui/resize';
+import { installWakeLock } from './ui/wake-lock';
+import { maybeShowTouchHelp } from './ui/touch-help';
 import { setupServiceWorker } from './ui/update-toast';
 import { buildAboutSection, buildFullscreenToggle, shouldShowIosInstallHint } from './ui/about';
 import { el } from './ui/dom';
@@ -64,9 +66,13 @@ async function boot() {
       touchController = touch;
       menu.setTouch(touch);
       engine.bridge.command(Command.SetHideImGuiMenu, 1);
+      // First time on a touch screen: explain the controls.
+      maybeShowTouchHelp(ui, touch);
     });
     // Name field for high scores: opens the phone keyboard, and on desktop gives a normal text box.
     installTextInput(engine.bridge);
+    // Screen stays on while a ball is in play.
+    installWakeLock(engine.bridge);
     engine.bridge.on('error', (d) => d?.fatal && menu.showError(t('engine.failed')));
     engine.start(regressionArgs(location.search));
     // After start: the engine's audio exists now, so a saved mute applies at once.
