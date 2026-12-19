@@ -50,7 +50,7 @@ async function boot() {
       },
     });
     const fullscreen = buildFullscreenToggle();
-    if (fullscreen) menu.addSection(() => el('section', { className: 'menu-section' }, el('h2', { textContent: t('menu.display') }), buildFullscreenToggle()!));
+    if (fullscreen) menu.addSection(() => el('section', { className: 'menu-section panel-screen' }, el('h2', { textContent: t('menu.display') }), buildFullscreenToggle()!));
     menu.addSection(() => buildAboutSection(__APP_COMMIT__));
     if (shouldShowIosInstallHint()) showNotice(t('ios.hint'), 10000);
     let touchController: TouchController | null = null;

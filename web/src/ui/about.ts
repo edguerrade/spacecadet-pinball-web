@@ -6,7 +6,7 @@ export function buildAboutSection(commit: string): HTMLElement {
   const link = (href: string, text: string) => el('a', { href, textContent: text, target: '_blank', rel: 'noopener' });
   return el(
     'section',
-    { className: 'menu-section about' },
+    { className: 'menu-section panel-screen about' },
     el('h2', { textContent: t('about.title') }),
     el('p', { textContent: t('about.legal') }),
     el('p', {}, t('about.engine') + ' ', link('https://github.com/k4zmu2a/SpaceCadetPinball', 'k4zmu2a/SpaceCadetPinball'), ' (MIT).'),

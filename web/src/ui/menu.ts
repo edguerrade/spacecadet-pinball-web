@@ -25,12 +25,19 @@ export interface Menu {
   showError(message: string): void;
 }
 
-const section = (title: string, ...children: Node[]) => el('section', { className: 'menu-section' }, el('h2', { textContent: title }), ...children);
+const section = (title: string, ...children: Node[]) => el('section', { className: 'menu-section panel-screen' }, el('h2', { textContent: title }), ...children);
 
+// A switch: the real checkbox (focusable, read by screen readers) plus a dot-matrix
+// ON/OFF readout drawn over it.
 function toggle(name: string, label: string, checked: boolean, onChange: (v: boolean) => void) {
   const input = el('input', { type: 'checkbox', name, checked });
-  input.onchange = () => onChange(input.checked);
-  return el('label', { className: 'toggle' }, el('span', { textContent: label }), input);
+  const readout = el('span', { className: 'onoff', textContent: checked ? 'ON' : 'OFF' });
+  readout.setAttribute('aria-hidden', 'true');
+  input.onchange = () => {
+    readout.textContent = input.checked ? 'ON' : 'OFF';
+    onChange(input.checked);
+  };
+  return el('label', { className: 'toggle' }, el('span', { textContent: label }), input, readout);
 }
 
 function slider(name: string, label: string, value: number, min: number, max: number, step: number, onChange: (v: number) => void) {
@@ -46,6 +53,8 @@ function volumeSlider(name: string, label: string, value: number, onChange: (v: 
   const input = el('input', { type: 'range', name, min: '0', max: '100', step: '5', value: String(value) });
   const shown = el('span', { className: 'slider-value', textContent: percent(value) });
   shown.dataset.valueFor = name;
+  // Unlit dots behind the value, as wide as the widest value ("888 %").
+  shown.dataset.ghost = percent(100).replace(/\d/g, '8');
   input.oninput = () => {
     shown.textContent = percent(Number(input.value));
     onChange(Number(input.value));
@@ -82,7 +91,7 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
   const buildFailure = (message: string) => {
     const text = el('p', { textContent: message });
     text.dataset.role = 'engine-error';
-    panel.replaceChildren(el('h1', { textContent: t('menu.title') }), text, deleteButton());
+    panel.replaceChildren(el('div', { className: 'menu-head panel-screen' }, el('h1', { textContent: t('menu.title') }), text, deleteButton()));
   };
 
   const build = (s: GameState) => {
@@ -97,8 +106,7 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
     cont.onclick = () => close();
 
     const parts: HTMLElement[] = [
-      el('h1', { textContent: t('menu.title') }),
-      el('div', { className: 'row' }, cont),
+      el('div', { className: 'menu-head panel-screen' }, el('h1', { textContent: t('menu.title') }), el('div', { className: 'row' }, cont)),
       section(t('menu.newGame'), players, newGame),
       section(
         t('menu.sound'),

@@ -19,5 +19,11 @@
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/archivo-black": "^5.3.1",
+    "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/doto": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1"
   }
 }

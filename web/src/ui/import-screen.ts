@@ -34,12 +34,9 @@ export function renderImportScreen(root: HTMLElement, onDone: (r: DetectOk) => v
   const card = el(
     'div',
     { className: 'card' },
-    el('h1', { textContent: t('app.title') }),
-    el('p', { textContent: t('import.intro') }),
-    drop,
-    status,
-    where,
-    el('p', { className: 'muted', textContent: t('import.privacy') }),
+    el('div', { className: 'panel-screen' }, el('h1', { textContent: t('app.title') }), el('p', { textContent: t('import.intro') })),
+    el('div', { className: 'panel-screen' }, drop, status),
+    el('div', { className: 'panel-screen' }, where, el('p', { className: 'muted', textContent: t('import.privacy') })),
     filesInput,
     folderInput,
   );

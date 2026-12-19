@@ -37,3 +37,17 @@ describe('import screen with an .msi', () => {
     await vi.waitFor(() => expect(root.querySelector('[data-role="error"]')?.textContent).toMatch(/\.msi/));
   });
 });
+
+describe('import screen layout', () => {
+  it('groups the card into three panel screens: title, files, help', () => {
+    const root = document.createElement('div');
+    renderImportScreen(root, () => {});
+    const screens = [...root.querySelectorAll('.card > *')].filter((e) => !(e instanceof HTMLInputElement));
+    expect(screens.length).toBe(3);
+    for (const s of screens) expect(s.classList.contains('panel-screen')).toBe(true);
+    expect(screens[0].querySelector('h1')).not.toBeNull();
+    expect(screens[1].querySelector('.dropzone')).not.toBeNull();
+    expect(screens[1].querySelector('.status')).not.toBeNull();
+    expect(screens[2].querySelector('details')).not.toBeNull();
+  });
+});

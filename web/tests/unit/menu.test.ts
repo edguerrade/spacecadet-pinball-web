@@ -165,11 +165,41 @@ describe('menu layout', () => {
     setLocale('es');
   });
 
-  it('toggles show the text first and the checkbox after it, like the other rows', () => {
+  it('toggles show the text first, then the checkbox and its ON/OFF readout', () => {
     setup();
     q('[data-role="menu-button"]').click();
     const label = q('input[name="music"]').closest('label')!;
-    expect(label.firstElementChild!.textContent).toBe('Música');
-    expect(label.lastElementChild!.getAttribute('name')).toBe('music');
+    const kids = [...label.children];
+    expect(kids[0].textContent).toBe('Música');
+    expect(kids[1].getAttribute('name')).toBe('music');
+    expect(kids[2].classList.contains('onoff')).toBe(true);
+  });
+
+  it('the ON/OFF readout follows the checkbox and is hidden from screen readers', () => {
+    setup();
+    q('[data-role="menu-button"]').click();
+    const input = q('input[name="sounds"]') as HTMLInputElement;
+    const readout = input.nextElementSibling as HTMLElement;
+    expect(readout.getAttribute('aria-hidden')).toBe('true');
+    expect(readout.textContent).toBe(input.checked ? 'ON' : 'OFF');
+    input.click();
+    expect(readout.textContent).toBe(input.checked ? 'ON' : 'OFF');
+  });
+
+  it('percentages carry unlit dots as long as the widest value', () => {
+    setup();
+    q('[data-role="menu-button"]').click();
+    const value = q('[data-value-for="musicVolume"]');
+    const widest = new Intl.NumberFormat('es', { style: 'percent' }).format(1).replace(/\d/g, '8');
+    expect(value.dataset.ghost).toBe(widest);
+  });
+
+  it('the header and every section are separate panel screens', () => {
+    setup();
+    q('[data-role="menu-button"]').click();
+    const card = q('.menu-card');
+    expect(card.children.length).toBeGreaterThan(3);
+    for (const child of card.children) expect(child.classList.contains('panel-screen')).toBe(true);
+    expect(card.firstElementChild!.querySelector('h1')).not.toBeNull();
   });
 });
