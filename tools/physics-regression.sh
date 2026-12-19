@@ -12,6 +12,8 @@ trap 'rm -rf "$WORK"' EXIT
 
 # Desktop: binary next to the data, fresh settings.
 cmake -S "$ROOT" -B "$ROOT/build-regression" -DCMAKE_BUILD_TYPE=Release -DSCP_TEST_HOOKS=ON >/dev/null
+# bin/ is shared by every build dir: drop it so the hook build always relinks.
+rm -f "$ROOT/bin/SpaceCadetPinball"
 cmake --build "$ROOT/build-regression" -j"$(nproc)" >/dev/null
 mkdir -p "$WORK/desktop" "$WORK/home"
 cp "$ROOT/bin/SpaceCadetPinball" "$WORK/desktop/"

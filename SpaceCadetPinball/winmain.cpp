@@ -2,7 +2,14 @@
 #include "winmain.h"
 #ifdef SCP_TEST_HOOKS
 #include "score.h"
+#include "TBall.h"
+#include "TBumper.h"
+#include "TFlipper.h"
+#include "TFlipperEdge.h"
 #include "TPinballTable.h"
+#include "TPlunger.h"
+#include "TTableLayer.h"
+#include "TEdgeManager.h"
 #endif
 #ifdef __EMSCRIPTEN__
 #include "web_bridge.h"
@@ -58,6 +65,175 @@ optionsStruct& winmain::Options = options::Options;
 winmain::DurationMs winmain::SpinThreshold = DurationMs(0.005);
 WelfordState winmain::SleepState{};
 int winmain::CursorIdleCounter = 0;
+
+#ifdef SCP_TEST_HOOKS
+// Behaviour measurements (-measure): stages simple situations through the
+// engine's own objects and prints numbers only, in table units (tu) and ms.
+// Used to calibrate another game's physics; never part of normal builds.
+namespace scp_measure
+{
+	void Step(int ms)
+	{
+		for (int i = 0; i < ms; i++)
+			pb::frame(1.0f);
+	}
+
+	TBall* Ball()
+	{
+		auto table = pb::MainTable;
+		for (auto ball : table->BallList)
+			if (ball->ActiveFlag)
+				return ball;
+		return table->AddBall(table->PlungerPosition);
+	}
+
+	void Place(TBall* ball, float x, float y, float dx, float dy, float speed)
+	{
+		ball->Position = {x, y, ball->Radius};
+		ball->PrevPosition = ball->Position;
+		auto len = std::sqrt(dx * dx + dy * dy);
+		ball->Direction = len > 0 ? vector3{dx / len, dy / len, 0} : vector3{};
+		ball->Speed = len > 0 ? speed : 0;
+		ball->EdgeCollisionCount = 0;
+		ball->CollisionFlag = 0;
+		ball->CollisionMask = 1;
+		ball->CollisionComp = nullptr;
+		ball->LastActiveTime = pb::time_ticks;
+	}
+
+	float TopSpeed(TBall* ball, int ms)
+	{
+		float top = 0;
+		for (int i = 0; i < ms; i++)
+		{
+			pb::frame(1.0f);
+			top = std::max(top, ball->Speed);
+		}
+		return top;
+	}
+
+	void Print(const char* name, float value, const char* unit)
+	{
+		printf("MEASURE %s=%.3f %s\n", name, value, unit);
+	}
+
+	// Ball resting on the left flipper's playing face at `frac` of its length; then pressed.
+	float FlipperExit(float frac)
+	{
+		auto table = pb::MainTable;
+		auto flipper = table->FlipperL;
+		auto edge = flipper->FlipperEdge;
+		flipper->Message(MessageCode::TFlipperRetract, pb::time_now);
+		Step(300);
+		vector2 o = edge->RotOrigin, t = edge->T1Src;
+		vector2 d{t.X - o.X, t.Y - o.Y};
+		auto len = std::sqrt(d.X * d.X + d.Y * d.Y);
+		d = {d.X / len, d.Y / len};
+		// The playing face looks up the table (against gravity, −Y).
+		vector2 n{-d.Y, d.X};
+		if (n.Y > 0)
+			n = {-n.X, -n.Y};
+		// Edge radii already include the ball radius: the engine collides the ball's centre.
+		auto r = edge->CirclebaseRadius + (edge->CircleT1Radius - edge->CirclebaseRadius) * frac;
+		auto ball = Ball();
+		Place(ball, o.X + d.X * len * frac + n.X * r * 1.02f, o.Y + d.Y * len * frac + n.Y * r * 1.02f, 0, 0, 0);
+		flipper->Message(MessageCode::TFlipperExtend, pb::time_now);
+		auto top = TopSpeed(ball, 150);
+		flipper->Message(MessageCode::TFlipperRetract, pb::time_now);
+		return top;
+	}
+
+	void Run()
+	{
+		auto table = pb::MainTable;
+		Step(3000);
+		auto ball = Ball();
+		auto radius = ball->Radius;
+		Print("ball_radius", radius, "tu");
+		Print("ball_max_speed", pb::BallMaxSpeed, "tu/s");
+
+		// Gravity: a still ball in open space above the flippers, 20 ms of free roll.
+		auto oL = table->FlipperL->FlipperEdge->RotOrigin, oR = table->FlipperR->FlipperEdge->RotOrigin;
+		auto edgeL = table->FlipperL->FlipperEdge;
+		auto flipperLen = std::sqrt((edgeL->T1Src.X - oL.X) * (edgeL->T1Src.X - oL.X) + (edgeL->T1Src.Y - oL.Y) * (edgeL->T1Src.Y - oL.Y));
+		Place(ball, (oL.X + oR.X) / 2, (oL.Y + oR.Y) / 2 - 4 * flipperLen, 0, 0, 0);
+		Step(20);
+		auto gravity = ball->Speed / 0.020f;
+		Print("gravity", gravity, "tu/s2");
+		Print("gravity_dir_y", ball->Direction.Y, "unit");
+
+		// Table length from the top edge of the playfield to the flipper pivots.
+		auto length = (oL.Y + oR.Y) / 2 - TTableLayer::edge_manager->MinY;
+		Print("table_length", length, "tu");
+		Print("cross_time_ms", std::sqrt(2 * length / gravity) * 1000, "ms");
+
+		// Flipper geometry and rise.
+		Print("flipper_length", flipperLen, "tu");
+		Print("flipper_base_radius", edgeL->CirclebaseRadius - table->CollisionCompOffset, "tu");
+		Print("flipper_tip_radius", edgeL->CircleT1Radius - table->CollisionCompOffset, "tu");
+		Print("flipper_stroke_deg", std::fabs(edgeL->AngleMax) * 180.0f / 3.14159265f, "deg");
+		table->FlipperL->Message(MessageCode::TFlipperRetract, pb::time_now);
+		Step(300);
+		Place(ball, (oL.X + oR.X) / 2, (oL.Y + oR.Y) / 2 - 4 * flipperLen, 0, 0, 0);
+		table->FlipperL->Message(MessageCode::TFlipperExtend, pb::time_now);
+		int riseMs = 0;
+		while (std::fabs(edgeL->CurrentAngle) < std::fabs(edgeL->AngleMax) - 1e-4f && riseMs < 1000)
+		{
+			pb::frame(1.0f);
+			riseMs++;
+		}
+		Print("flipper_rise_ms", static_cast<float>(riseMs), "ms");
+		table->FlipperL->Message(MessageCode::TFlipperRetract, pb::time_now);
+		int fallMs = 0;
+		while (std::fabs(edgeL->CurrentAngle) > 1e-4f && fallMs < 1000)
+		{
+			pb::frame(1.0f);
+			fallMs++;
+		}
+		Print("flipper_fall_ms", static_cast<float>(fallMs), "ms");
+
+		Print("flipper_exit_speed_tip", FlipperExit(0.85f), "tu/s");
+		Print("flipper_exit_speed_mid", FlipperExit(0.5f), "tu/s");
+		Print("flipper_exit_speed_base", FlipperExit(0.2f), "tu/s");
+
+		// Bumper: the ball dropped onto the first bumper from just above it.
+		for (auto component : table->ComponentList)
+		{
+			auto bumper = dynamic_cast<TBumper*>(component);
+			if (!bumper)
+				continue;
+			auto& box = bumper->AABB;
+			auto cx = (box.XMin + box.XMax) / 2, cy = (box.YMin + box.YMax) / 2;
+			auto half = (box.YMax - box.YMin) / 2;
+			ball = Ball();
+			Place(ball, cx, cy - half - radius, 0, 1, radius * 5);
+			Print("bumper_approach_speed", radius * 5, "tu/s");
+			Print("bumper_exit_speed", TopSpeed(ball, 300), "tu/s");
+			break;
+		}
+
+		// Plunger: a ball resting on it, a full pull, then release.
+		ball = Ball();
+		Place(ball, table->PlungerPosition.X, table->PlungerPosition.Y, 0, 0, 0);
+		Step(500);
+		auto plunger = table->Plunger;
+		plunger->Message(MessageCode::PlungerInputPressed, pb::time_now);
+		int chargeMs = 0;
+		while (plunger->Boost < plunger->MaxPullback && chargeMs < 5000)
+		{
+			pb::frame(1.0f);
+			chargeMs++;
+		}
+		Print("plunger_charge_ms", static_cast<float>(chargeMs), "ms");
+		Step(200);
+		plunger->Message(MessageCode::PlungerInputReleased, pb::time_now);
+		Print("plunger_max_speed", TopSpeed(ball, 50), "tu/s");
+		// The engine caps the ball speed at the start of each frame; this is the speed it keeps.
+		Print("plunger_speed_after_50ms", ball->Speed, "tu/s");
+		fflush(stdout);
+	}
+}
+#endif
 
 int winmain::WinMain(LPCSTR lpCmdLine)
 {
@@ -282,6 +458,13 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 			auto table = pb::MainTable;
 			printf("REGRESSION score=%d ball=%d\n", table->CurScoreStruct->Score, table->BallCount);
 			fflush(stdout);
+			std::exit(0);
+		}
+		if (strstr(lpCmdLine, "-measure"))
+		{
+			scp::TestSrand(1);
+			pb::replay_level(false);
+			scp_measure::Run();
 			std::exit(0);
 		}
 #endif
