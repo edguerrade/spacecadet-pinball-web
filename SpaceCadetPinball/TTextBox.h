@@ -29,10 +29,12 @@ private:
 	{
 		char *Start, *End;
 		int Width;
+		int Gap; // space between letters on this line
 	};
 
 	static void TimerExpired(int timerId, void* caller);
 
 	void Draw();
 	LayoutResult LayoutTextLine(char* textStart) const;
+	LayoutResult LayoutTextLine(char* textStart, int gap) const;
 };

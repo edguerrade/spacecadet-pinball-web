@@ -56,6 +56,12 @@ int pb::init()
 
 	auto useBmpFont = 0;
 	get_rc_int(Msg::TextBoxUseBitmapFont, &useBmpFont);
+#ifdef __EMSCRIPTEN__
+	// Web: keep the panel's own font for every Latin-script language; accented letters
+	// are composed from its glyphs. Other scripts still use the system font.
+	if (!FullTiltMode)
+		useBmpFont = score::msg_font_can_draw_language();
+#endif
 	if (useBmpFont)
 		score::load_msg_font("pbmsg_ft");
 

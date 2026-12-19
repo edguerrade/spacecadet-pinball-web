@@ -17,7 +17,17 @@ struct score_msg_font_type
 {
 	int GapWidth;
 	int Height;
-	gdrv_bitmap8* Chars[128]{};
+	// 32..127: the font's ASCII glyphs. 128..255 (web only): accented letters composed
+	// on demand from them, see score::msg_font_text.
+	gdrv_bitmap8* Chars[256]{};
+	std::map<uint32_t, unsigned char> ExtraSlots{};
+	std::vector<gdrv_bitmap8*> OwnedChars{};
+
+	~score_msg_font_type()
+	{
+		for (auto bmp : OwnedChars)
+			delete bmp;
+	}
 };
 
 
@@ -30,6 +40,8 @@ public:
 	static scoreStruct* dup(scoreStruct* score, int scoreIndex);
 	static void load_msg_font(LPCSTR lpName);
 	static void unload_msg_font();
+	static bool msg_font_can_draw_language();
+	static std::string msg_font_text(const char* text);
 	static void erase(scoreStruct* score, int blitFlag);
 	static void set(scoreStruct* score, int value);
 	static void update(scoreStruct* score);

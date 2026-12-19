@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "score.h"
+#include "msg_font_ext.h"
+#include "translations.h"
 
 #include "EmbeddedData.h"
 #include "fullscrn.h"
@@ -81,6 +83,97 @@ void score::load_msg_font(LPCSTR lpName)
 	}
 }
 
+
+// True when every panel message of the current language can be drawn with the bitmap
+// font, composing accented letters from its ASCII glyphs.
+bool score::msg_font_can_draw_language()
+{
+	for (auto id = static_cast<int>(Msg::STRING101); id <= static_cast<int>(Msg::STRING288); id++)
+	{
+		auto text = pb::get_rc_string(static_cast<Msg>(id));
+		if (text && !msgfont::CanDraw(text))
+			return false;
+	}
+	return true;
+}
+
+static msgfont::Glyph GlyphFromBitmap(const gdrv_bitmap8& bmp)
+{
+	msgfont::Glyph g(bmp.Width, bmp.Height);
+	for (int y = 0; y < bmp.Height; y++)
+	{
+		// Indexed rows are stored bottom-up.
+		auto row = reinterpret_cast<const uint8_t*>(bmp.IndexedBmpPtr) + bmp.IndexedStride * (bmp.Height - 1 - y);
+		for (int x = 0; x < bmp.Width; x++)
+			g.set(x, y, row[x]);
+	}
+	return g;
+}
+
+static gdrv_bitmap8* BitmapFromGlyph(const msgfont::Glyph& g)
+{
+	auto bmp = new gdrv_bitmap8(g.w, g.h, true);
+	for (int y = 0; y < g.h; y++)
+	{
+		auto row = reinterpret_cast<uint8_t*>(bmp->IndexedBmpPtr) + bmp->IndexedStride * (g.h - 1 - y);
+		for (int x = 0; x < g.w; x++)
+			row[x] = g.at(x, y);
+	}
+	gdrv::ApplyPalette(*bmp);
+	return bmp;
+}
+
+// Slot in msg_fontp->Chars for a non-ASCII code point, composing its glyph the first
+// time. 0 when it cannot be drawn.
+static unsigned char ExtraSlot(score_msg_font_type& font, uint32_t cp, const msgfont::Decomp& d)
+{
+	auto found = font.ExtraSlots.find(cp);
+	if (found != font.ExtraSlots.end())
+		return found->second;
+
+	unsigned char slot = 0;
+	auto baseBmp = font.Chars[static_cast<unsigned char>(d.base[0])];
+	auto next = 128 + font.ExtraSlots.size();
+	if (baseBmp && next < 256)
+	{
+		msgfont::Metrics m;
+		m.capTop = font.Chars['E'] ? msgfont::TopRow(GlyphFromBitmap(*font.Chars['E'])) : 0;
+		m.baseline = font.Chars['E'] ? msgfont::BottomRow(GlyphFromBitmap(*font.Chars['E'])) : font.Height - 1;
+		m.xTop = font.Chars['x'] ? msgfont::TopRow(GlyphFromBitmap(*font.Chars['x'])) : m.capTop;
+		auto glyph = msgfont::Compose(GlyphFromBitmap(*baseBmp), d.base[0], d.mark, m);
+		auto bmp = BitmapFromGlyph(glyph);
+		font.OwnedChars.push_back(bmp);
+		slot = static_cast<unsigned char>(next);
+		font.Chars[slot] = bmp;
+	}
+	font.ExtraSlots[cp] = slot;
+	return slot;
+}
+
+// The message as bytes for the bitmap font: ASCII as is, accented letters as slots
+// 128..255 of composed glyphs.
+std::string score::msg_font_text(const char* text)
+{
+	std::string out;
+	if (!msg_fontp)
+		return text;
+	for (auto p = text; *p;)
+	{
+		auto cp = msgfont::NextUtf8(p);
+		msgfont::Decomp d{};
+		if (cp < 0x80)
+			out += static_cast<char>(cp);
+		else if (!msgfont::Decompose(cp, d))
+			out += '?';
+		else if (d.mark == msgfont::Mark::None)
+			out += d.base;
+		else if (auto slot = ExtraSlot(*msg_fontp, cp, d))
+			out += static_cast<char>(slot);
+		else
+			out += d.base;
+	}
+	return out;
+}
 
 void score::unload_msg_font()
 {

@@ -15,6 +15,17 @@
 #endif
 
 
+// Bitmap font index of a text byte. On the web, bytes 128..255 are composed accented
+// letters (see score::msg_font_text); elsewhere the original 7-bit mask is kept.
+static unsigned char FontIndex(char c)
+{
+#ifdef __EMSCRIPTEN__
+	return static_cast<unsigned char>(c);
+#else
+	return c & 0x7F;
+#endif
+}
+
 TTextBox::TTextBox(TPinballTable* table, int groupIndex) : TPinballComponent(table, groupIndex, true)
 {
 	OffsetX = 0;
@@ -257,9 +268,15 @@ void TTextBox::Draw()
 			return;
 		}
 
+#ifdef __EMSCRIPTEN__
+		auto fontText = score::msg_font_text(CurrentMessage->Text);
+		auto messageText = &fontText[0];
+#else
+		auto messageText = CurrentMessage->Text;
+#endif
 		std::vector<LayoutResult> lines{};
 		auto textHeight = 0;
-		for (auto text = CurrentMessage->Text; ; textHeight += Font->Height)
+		for (auto text = messageText; ; textHeight += Font->Height)
 		{
 			if (!text[0] || textHeight + Font->Height > Height)
 				break;
@@ -282,7 +299,7 @@ void TTextBox::Draw()
 				offX += (Width - line.Width) / 2;
 			for (auto text = line.Start; text < line.End; text++)
 			{
-				auto charBmp = Font->Chars[*text & 0x7F];
+				auto charBmp = Font->Chars[FontIndex(*text)];
 				if (charBmp)
 				{
 					auto height = charBmp->Height;
@@ -292,7 +309,7 @@ void TTextBox::Draw()
 						                                 0);
 					else
 						gdrv::copy_bitmap(render::vscreen, width, height, offX, offY, charBmp, 0, 0);
-					offX += charBmp->Width + Font->GapWidth;
+					offX += charBmp->Width + line.Gap;
 				}
 			}
 			offY += Font->Height;
@@ -302,11 +319,32 @@ void TTextBox::Draw()
 
 TTextBox::LayoutResult TTextBox::LayoutTextLine(char* textStart) const
 {
+	auto line = LayoutTextLine(textStart, Font->GapWidth);
+#ifdef __EMSCRIPTEN__
+	// A word wider than the box (longer words in other languages) would be split; first
+	// try drawing that line with the letters closer together.
+	auto wordSplit = [](const LayoutResult& l)
+	{
+		auto c = FontIndex(*l.End);
+		return c && c != ' ' && c != '\n' && l.End > l.Start && FontIndex(l.End[-1]) != ' ';
+	};
+	for (auto gap = Font->GapWidth - 1; gap >= 0 && wordSplit(line); --gap)
+	{
+		auto tighter = LayoutTextLine(textStart, gap);
+		if (!wordSplit(tighter))
+			return tighter;
+	}
+#endif
+	return line;
+}
+
+TTextBox::LayoutResult TTextBox::LayoutTextLine(char* textStart, int gap) const
+{
 	auto lineWidth = 0, wordWidth = 0;
 	char *wordBoundary = nullptr, *textEnd;
 	for (textEnd = textStart; ; ++textEnd)
 	{
-		auto maskedChar = textEnd[0] & 0x7F;
+		auto maskedChar = FontIndex(textEnd[0]);
 		if (!maskedChar || maskedChar == '\n')
 			break;
 
@@ -314,7 +352,7 @@ TTextBox::LayoutResult TTextBox::LayoutTextLine(char* textStart) const
 		if (!charBmp)
 			continue;
 
-		auto width = lineWidth + charBmp->Width + Font->GapWidth;
+		auto width = lineWidth + charBmp->Width + gap;
 		if (width > Width)
 		{
 			if (wordBoundary)
@@ -332,9 +370,9 @@ TTextBox::LayoutResult TTextBox::LayoutTextLine(char* textStart) const
 		lineWidth = width;
 	}
 
-	while ((*textEnd & 0x7F) == ' ')
+	while (FontIndex(*textEnd) == ' ')
 		++textEnd;
-	if ((*textEnd & 0x7F) == '\n')
+	if (FontIndex(*textEnd) == '\n')
 		++textEnd;
-	return LayoutResult{textStart, textEnd, lineWidth};
+	return LayoutResult{textStart, textEnd, lineWidth, gap};
 }
