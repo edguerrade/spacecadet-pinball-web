@@ -79,10 +79,16 @@ summary { cursor: pointer; color: var(--dots); }
   color: #fff; text-shadow: 0 1px 0 #600; background: radial-gradient(circle at 38% 30%, #ff9aa0, #e0202d 50%, #7a0710 80%); }
 .touch-plunger:active { background: radial-gradient(circle at 38% 34%, #ff7a82, #c0101d 50%, #5a0409 80%); }
 .swapped .touch-plunger { left: calc(var(--board-x) + 12px); }
-.touch-nudgeLeft, .touch-nudgeUp, .touch-nudgeRight { width: 48px; height: 48px; font-size: 18px; top: calc(var(--board-y) + var(--board-h) * 0.45); }
-.touch-nudgeLeft { left: calc(var(--board-x) + 8px); }
-.touch-nudgeRight { left: calc(var(--board-x) + var(--board-w) - 56px); }
-.touch-nudgeUp { left: calc(var(--board-x) + var(--board-w) / 2 - 24px); top: calc(var(--board-y) + var(--board-h) * 0.62); }
+/* Nudge buttons: discreet ghost rings (44px touch target) that only light up when pressed. */
+.touch-nudgeLeft, .touch-nudgeUp, .touch-nudgeRight { width: 44px; height: 44px; font-size: 16px;
+  top: calc(var(--board-y) + var(--board-h) * 0.5); opacity: 0.4; color: #e8e8e8; text-shadow: 0 1px 2px #000;
+  background: radial-gradient(circle, #0000 55%, #0006 56%, #0003 70%);
+  box-shadow: inset 0 0 0 1.5px #c8c8c899, 0 0 0 1px #0008; transition: opacity .12s; }
+.touch-nudgeLeft:active, .touch-nudgeUp:active, .touch-nudgeRight:active { opacity: 0.85;
+  background: radial-gradient(circle at 38% 30%, #fafafa, #b5b5b5 50%, #666 80%); color: #2a2a2a; text-shadow: 0 1px 0 #fff8; }
+.touch-nudgeLeft { left: calc(var(--board-x) + 4px); }
+.touch-nudgeRight { left: calc(var(--board-x) + var(--board-w) - 48px); }
+.touch-nudgeUp { left: calc(var(--board-x) + var(--board-w) / 2 - 22px); top: calc(var(--board-y) + var(--board-h) - 50px); }
 
 /* ---- Web menu ---- */
 .menu-button { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right));
