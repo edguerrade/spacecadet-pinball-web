@@ -90,6 +90,12 @@ summary { cursor: pointer; color: var(--dots); }
 .touch-nudgeRight { left: calc(var(--board-x) + var(--board-w) - 48px); }
 .touch-nudgeUp { left: calc(var(--board-x) + var(--board-w) / 2 - 22px); top: calc(var(--board-y) + var(--board-h) - 50px); }
 
+/* ---- Key setup ---- */
+.key-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; }
+.key-name { font: 900 16px var(--font-dots); color: #b9a6ff; min-width: 5ch; text-align: right;
+  text-shadow: 0 0 6px #7a5cff88; }
+.key-row button { min-width: 7.5em; }
+
 /* ---- First-time help for touch controls ---- */
 .touch-help { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px;
   background: #000a; }

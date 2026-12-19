@@ -1,5 +1,5 @@
 // The web menu (replaces the engine's small ImGui menu on touch devices).
-import { Command, type Bridge, type GameState } from '../bridge';
+import { Command, KEY_ACTIONS, type Bridge, type GameState } from '../bridge';
 import { getLocale, setLocale, t, type Locale } from '../i18n';
 import type { TouchOptions } from './touch';
 import { showTouchHelp } from './touch-help';
@@ -76,7 +76,9 @@ function select(name: string, label: string, options: [string, string][], value:
   return el('label', { className: 'select' }, el('span', { textContent: label }), s);
 }
 
-export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | 'getState'>, touch: MenuTouch | null, store: MenuStore): Menu {
+type MenuBridge = Pick<Bridge, 'command' | 'getState'> & Partial<Pick<Bridge, 'captureKey' | 'cancelKeyCapture' | 'resetKeys' | 'on'>>;
+
+export function renderMenu(root: HTMLElement, bridge: MenuBridge, touch: MenuTouch | null, store: MenuStore): Menu {
   const button = el('button', { type: 'button', className: 'menu-button', textContent: '☰' });
   button.dataset.role = 'menu-button';
   button.setAttribute('aria-label', t('menu.open'));
@@ -95,6 +97,50 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
     };
     return del;
   };
+  // Keys for the gameplay actions (devices with a keyboard). The engine captures the
+  // next key itself, so its own key names and codes are used.
+  let capturing = -1;
+  let keyRows: { name: HTMLElement; change: HTMLButtonElement }[] = [];
+  const showKeys = (names: string[]) => {
+    capturing = -1;
+    keyRows.forEach((r, i) => {
+      r.name.textContent = names[i] ?? '';
+      r.change.textContent = t('keys.change');
+      r.change.disabled = false;
+    });
+  };
+  bridge.on?.('keys', (d) => d?.keys && showKeys(d.keys));
+  const cancelCapture = () => {
+    if (capturing >= 0) bridge.cancelKeyCapture?.();
+    capturing = -1;
+  };
+  const keysSection = (keys: string[]) => {
+    keyRows = [];
+    const rows = KEY_ACTIONS.map((action, i) => {
+      const name = el('span', { className: 'key-name', textContent: keys[i] ?? '' });
+      name.dataset.role = 'key-name';
+      const change = el('button', { type: 'button', textContent: t('keys.change') });
+      change.dataset.role = 'key-change';
+      change.onclick = () => {
+        change.blur(); // so the key pressed next does not click the button again
+        cancelCapture();
+        capturing = i;
+        keyRows.forEach((r) => (r.change.disabled = r.change !== change));
+        change.textContent = t('keys.press');
+        bridge.captureKey?.(i);
+      };
+      keyRows.push({ name, change });
+      return el('div', { className: 'key-row' }, el('span', { textContent: t(`keys.${action}`) }), name, change);
+    });
+    const reset = el('button', { type: 'button', textContent: t('keys.reset') });
+    reset.onclick = () => {
+      cancelCapture();
+      bridge.resetKeys?.();
+    };
+    return section(t('keys.title'), ...rows, reset);
+  };
+  const hasKeyboard = () => !(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
+
   // Scores and options to a file and back (never the game files).
   const backupButtons = () => {
     const save = el('button', { type: 'button', textContent: t('backup.save') });
@@ -192,6 +238,7 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
     scoresBox.dataset.role = 'high-scores';
     parts.push(section(t('menu.highScores'), scoresBox));
 
+    if (s.keys && bridge.captureKey && hasKeyboard()) parts.push(keysSection(s.keys));
     parts.push(section(t('menu.data'), ...backupButtons(), deleteButton()));
     for (const x of extras) parts.push(x());
     panel.replaceChildren(...parts);
@@ -237,6 +284,7 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
     button.hidden = true;
   };
   const close = () => {
+    cancelCapture();
     screen.hidden = true;
     button.hidden = false;
     touch?.setEnabled(true);

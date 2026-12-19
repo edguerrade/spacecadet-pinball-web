@@ -123,6 +123,8 @@ public:
 	static void ShowControlDialog();
 	static void RenderControlDialog();
 	static bool WaitingForInput() { return ControlWaitingForInput; }
+	// The next key, mouse or controller button pressed is stored in *target (web key setup).
+	static void WaitForInput(GameInput* target) { ControlWaitingForInput = target; }
 	static std::vector<GameBindings> MapGameInput(GameInput key);
 	static void ResetAllOptions();
 private:

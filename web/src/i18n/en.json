@@ -84,5 +84,15 @@
   "backup.explain": "A backup saves your high scores and options to a file, to move them to another device. It does not include the game files.",
   "backup.restoreConfirm": "Your current high scores and options will be replaced by the backup's, and the game will restart. Continue?",
   "backup.invalid": "That file is not a backup of this game.",
-  "backup.saveFailed": "The backup could not be saved."
+  "backup.saveFailed": "The backup could not be saved.",
+  "keys.title": "Keys",
+  "keys.left": "Left flipper",
+  "keys.right": "Right flipper",
+  "keys.plunger": "Plunger",
+  "keys.nudgeLeft": "Nudge left",
+  "keys.nudgeRight": "Nudge right",
+  "keys.nudgeUp": "Nudge forward",
+  "keys.change": "Change",
+  "keys.press": "Press a key… (Esc cancels)",
+  "keys.reset": "Original keys"
 }

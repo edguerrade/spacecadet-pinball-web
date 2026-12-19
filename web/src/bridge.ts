@@ -1,7 +1,7 @@
 // Typed wrapper around the engine's web_* exports and `pinball:*` events.
 import type { PinballModule } from './emscripten';
 
-export type BridgeEvent = 'error' | 'ready' | 'state' | 'layout' | 'sync' | 'restart' | 'dialog' | 'textinput' | 'tilt';
+export type BridgeEvent = 'error' | 'ready' | 'state' | 'layout' | 'sync' | 'restart' | 'dialog' | 'textinput' | 'tilt' | 'keys';
 
 export type Action = 'left' | 'right' | 'plunger' | 'nudgeLeft' | 'nudgeRight' | 'nudgeUp';
 // Same order as GameBindings in SpaceCadetPinball/options.h.
@@ -38,7 +38,12 @@ export interface GameState {
   prefer3dpb: boolean;
   fullTilt: boolean;
   highScores: { name: string; score: number }[];
+  /** Key names for the gameplay actions, in KEY_ACTIONS order. */
+  keys?: string[];
 }
+
+/** Gameplay actions whose keys can be changed, in the engine's binding order. */
+export const KEY_ACTIONS = ['left', 'right', 'plunger', 'nudgeLeft', 'nudgeRight', 'nudgeUp'] as const;
 
 export interface Bridge {
   command(cmd: Command, arg?: number): void;
@@ -55,6 +60,10 @@ export interface Bridge {
   /** Types text into the engine's focused text field (high-score name). */
   typeText(text: string): void;
   pressKey(key: TextKey): void;
+  /** The next key pressed becomes the key of KEY_ACTIONS[index] (Esc cancels); `keys` follows. */
+  captureKey(index: number): void;
+  cancelKeyCapture(): void;
+  resetKeys(): void;
 }
 
 export type TextKey = 'backspace' | 'enter';
@@ -72,8 +81,14 @@ export function createBridge(module: PinballModule | null, target: EventTarget =
   const getState = call('web_get_state', 'string', []);
   const textInput = call('web_text_input', null, ['string']);
   const textKey = call('web_text_key', null, ['number']);
+  const captureKey = call('web_capture_key', null, ['number']);
+  const cancelKeyCapture = call('web_cancel_key_capture');
+  const resetKeys = call('web_reset_keys');
   return {
     typeText: (text) => textInput(text),
+    captureKey: (i) => captureKey(i),
+    cancelKeyCapture: () => cancelKeyCapture(),
+    resetKeys: () => resetKeys(),
     pressKey: (key) => textKey(TEXT_KEY[key]),
     input: (action, down) => input(ACTION_BINDING[action], down ? 1 : 0),
     save: () => save(),

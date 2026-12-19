@@ -14,9 +14,15 @@ function state(over: Partial<GameState> = {}): GameState {
 
 function setup(s = state()) {
   const commands: [Command, number | undefined][] = [];
+  const listeners: Record<string, (d: any) => void> = {};
   const bridge = {
     command: vi.fn((c: Command, a?: number) => commands.push([c, a])),
     getState: vi.fn(() => s),
+    captureKey: vi.fn(),
+    cancelKeyCapture: vi.fn(),
+    resetKeys: vi.fn(),
+    on: vi.fn((evt: string, cb: (d: any) => void) => ((listeners[evt] = cb), () => {})),
+    emit: (evt: string, d: any) => listeners[evt]?.(d),
   };
   const touch = { setEnabled: vi.fn(), getOptions: () => ({ showNudge: true, plungerScale: 1, swapSides: false, haptics: true, motionNudge: false }), setOptions: vi.fn() };
   const store = { clear: vi.fn(async () => {}), exportBackup: vi.fn(async () => {}), importBackup: vi.fn(async (_t: string) => {}) };
@@ -89,6 +95,30 @@ describe('web menu', () => {
     file.dispatchEvent(new Event('change'));
     await new Promise((r) => setTimeout(r, 10));
     expect(store.importBackup).toHaveBeenCalledWith('{"format":"scp-backup"}');
+  });
+
+  it('keys: shows the current keys, captures a new one and can go back to the originals', () => {
+    const { bridge } = setup(state({ keys: ['Z', '/', 'Space', 'X', '.', 'Up'] }));
+    q('[data-role="menu-button"]').click();
+    const names = [...document.querySelectorAll('[data-role="key-name"]')].map((e) => e.textContent);
+    expect(names).toEqual(['Z', '/', 'Space', 'X', '.', 'Up']);
+    const change = [...document.querySelectorAll('[data-role="key-change"]')] as HTMLButtonElement[];
+    change[0].click();
+    expect(bridge.captureKey).toHaveBeenCalledWith(0);
+    expect(change[0].textContent).toMatch(/Pulsa una tecla/);
+    bridge.emit('keys', { keys: ['A', '/', 'Space', 'X', '.', 'Up'] });
+    expect(document.querySelector('[data-role="key-name"]')!.textContent).toBe('A');
+    expect(change[0].textContent).toBe('Cambiar');
+    byText('Teclas originales').click();
+    expect(bridge.resetKeys).toHaveBeenCalled();
+  });
+
+  it('closing the menu while waiting for a key cancels it', () => {
+    const { bridge } = setup(state({ keys: ['Z', '/', 'Space', 'X', '.', 'Up'] }));
+    q('[data-role="menu-button"]').click();
+    (document.querySelector('[data-role="key-change"]') as HTMLButtonElement).click();
+    byText('Continuar').click();
+    expect(bridge.cancelKeyCapture).toHaveBeenCalled();
   });
 
   it('continue resumes and re-enables touch', () => {

@@ -53,8 +53,51 @@ void web::OnError(bool fatal, const char* title, const char* message)
 	web_dispatch_js("error", json.c_str());
 }
 
+// Key setup from the web menu: the six gameplay keys (flippers, plunger, nudges),
+// first (keyboard) column of the engine's own control bindings.
+static const int WebKeyCount = 6;
+static int CapturingKey = -1;
+static GameInput CapturePrevious{};
+
+static std::string KeysJson()
+{
+	std::string json = "[";
+	for (int i = 0; i < WebKeyCount; i++)
+	{
+		if (i)
+			json += ",";
+		json += "\"" + JsonEscape(options::Options.Key[i].Inputs[0].GetShortInputDescription().c_str()) + "\"";
+	}
+	return json + "]";
+}
+
+static void FinishKeyCapture()
+{
+	auto binding = CapturingKey;
+	CapturingKey = -1;
+	auto& input = options::Options.Key[binding].Inputs[0];
+	if (input == GameInput{InputTypes::Keyboard, SDLK_ESCAPE} || input.Type != InputTypes::Keyboard)
+	{
+		// Escape (or a mouse button) cancels.
+		input = CapturePrevious;
+	}
+	else
+	{
+		// A key already used by another gameplay action: the two swap.
+		for (int i = 0; i < WebKeyCount; i++)
+			if (i != binding && options::Options.Key[i].Inputs[0] == input)
+				options::Options.Key[i].Inputs[0] = CapturePrevious;
+	}
+	SaveSettingsAndScores();
+	web_dispatch_js("sync", "{}");
+	web_dispatch_js("keys", ("{\"keys\":" + KeysJson() + "}").c_str());
+}
+
 void web::OnFrame(WebGameState state)
 {
+	if (CapturingKey >= 0 && !options::WaitingForInput())
+		FinishKeyCapture();
+
 	static bool ready = false;
 	static auto lastState = static_cast<WebGameState>(-1);
 	if (!ready)
@@ -258,6 +301,38 @@ EMSCRIPTEN_KEEPALIVE void web_command(int cmd, int arg)
 	}
 }
 
+// Waits for the next key for gameplay action `binding` (0..5); `pinball:keys` follows.
+EMSCRIPTEN_KEEPALIVE void web_capture_key(int binding)
+{
+	if (binding < 0 || binding >= WebKeyCount)
+		return;
+	if (CapturingKey >= 0)
+		options::Options.Key[CapturingKey].Inputs[0] = CapturePrevious;
+	CapturingKey = binding;
+	CapturePrevious = options::Options.Key[binding].Inputs[0];
+	options::WaitForInput(&options::Options.Key[binding].Inputs[0]);
+}
+
+EMSCRIPTEN_KEEPALIVE void web_cancel_key_capture()
+{
+	if (CapturingKey < 0)
+		return;
+	options::Options.Key[CapturingKey].Inputs[0] = CapturePrevious;
+	options::WaitForInput(nullptr);
+	CapturingKey = -1;
+}
+
+// Gameplay keys back to the original ones.
+EMSCRIPTEN_KEEPALIVE void web_reset_keys()
+{
+	web_cancel_key_capture();
+	for (int i = 0; i < WebKeyCount; i++)
+		options::Options.Key[i].Reset();
+	SaveSettingsAndScores();
+	web_dispatch_js("sync", "{}");
+	web_dispatch_js("keys", ("{\"keys\":" + KeysJson() + "}").c_str());
+}
+
 // Snapshot of the state the web menu shows, as JSON.
 EMSCRIPTEN_KEEPALIVE const char* web_get_state()
 {
@@ -287,6 +362,7 @@ EMSCRIPTEN_KEEPALIVE const char* web_get_state()
 	json += ",\"maxResolution\":" + std::to_string(pb::MainTable ? fullscrn::GetMaxResolution() : 0);
 	json += ",\"prefer3dpb\":" + std::string(opt.Prefer3DPBGameData ? "true" : "false");
 	json += ",\"fullTilt\":" + std::string(pb::FullTiltMode ? "true" : "false");
+	json += ",\"keys\":" + KeysJson();
 	json += ",\"highScores\":[";
 	for (int i = 0; i < 5; i++)
 	{

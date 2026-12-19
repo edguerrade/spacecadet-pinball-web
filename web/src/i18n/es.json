@@ -84,5 +84,15 @@
   "backup.explain": "La copia guarda tus puntuaciones y opciones en un archivo, para pasarlas a otro dispositivo. No incluye los archivos del juego.",
   "backup.restoreConfirm": "Se sustituirán tus puntuaciones y opciones actuales por las de la copia, y el juego se reiniciará. ¿Continuar?",
   "backup.invalid": "Ese archivo no es una copia de seguridad de este juego.",
-  "backup.saveFailed": "No se pudo guardar la copia."
+  "backup.saveFailed": "No se pudo guardar la copia.",
+  "keys.title": "Teclas",
+  "keys.left": "Flipper izquierdo",
+  "keys.right": "Flipper derecho",
+  "keys.plunger": "Lanzador",
+  "keys.nudgeLeft": "Empujar a la izquierda",
+  "keys.nudgeRight": "Empujar a la derecha",
+  "keys.nudgeUp": "Empujar hacia delante",
+  "keys.change": "Cambiar",
+  "keys.press": "Pulsa una tecla… (Esc cancela)",
+  "keys.reset": "Teclas originales"
 }
