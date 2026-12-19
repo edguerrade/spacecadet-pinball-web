@@ -56,8 +56,9 @@ async function boot() {
       touchController = touch;
       menu.setTouch(touch);
       engine.bridge.command(Command.SetHideImGuiMenu, 1);
-      installTextInput(engine.bridge);
     });
+    // Name field for high scores: opens the phone keyboard, and on desktop gives a normal text box.
+    installTextInput(engine.bridge);
     engine.bridge.on('error', (d) => d?.fatal && menu.showError(t('engine.failed')));
     engine.start(regressionArgs(location.search));
     installResize((w, h, dpr) => engine.bridge.resize(w, h, dpr));

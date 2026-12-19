@@ -1,7 +1,7 @@
-// Text entry for engine dialogs (the high-score name) on touch devices.
+// Text entry for engine dialogs (the high-score name), on every device.
 // ImGui draws its text field on the canvas, which cannot open the phone's
-// keyboard. While the engine wants text, a real <input> is shown: tapping it
-// opens the keyboard, and every change is replayed in the engine as typed
+// keyboard. While the engine wants text, a real <input> is shown (focused on
+// desktop; tapping it opens the keyboard on phones), and every change is replayed in the engine as typed
 // text plus backspaces (so autocorrect and predictive text also work).
 import type { Bridge } from '../bridge';
 import { t } from '../i18n';
