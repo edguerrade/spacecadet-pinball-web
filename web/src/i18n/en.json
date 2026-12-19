@@ -73,8 +73,10 @@
   "help.zoneRight": "Right flipper ▶",
   "help.flippers": "Tap the left or right half of the screen to move each flipper. You can use both at once.",
   "help.plunger": "Hold the red button and let go to launch the ball: the longer you hold, the harder it goes.",
-  "help.nudge": "The ⇠ ⇡ ⇢ rings nudge the table. Nudge too much and you get a TILT and lose the ball.",
+  "help.nudge": "The ⇠ ⇡ ⇢ rings nudge the table (or turn on “Nudge by moving the phone” in the menu). Nudge too much and you get a TILT and lose the ball.",
   "help.menu": "☰ pauses the game and opens the menu.",
   "help.close": "Let's play!",
-  "help.open": "How to play"
+  "help.open": "How to play",
+  "menu.motionNudge": "Nudge by moving the phone",
+  "menu.motionDenied": "No permission to use the motion sensor."
 }

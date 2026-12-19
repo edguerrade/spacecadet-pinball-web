@@ -3,6 +3,8 @@ import { Command, type Bridge, type GameState } from '../bridge';
 import { getLocale, setLocale, t, type Locale } from '../i18n';
 import type { TouchOptions } from './touch';
 import { showTouchHelp } from './touch-help';
+import { requestMotionPermission } from './motion-nudge';
+import { showNotice } from './notice';
 import { el } from './dom';
 
 // Game languages that need an external font (non-Latin scripts) are not offered.
@@ -126,6 +128,7 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
           toggle('showNudge', t('menu.showNudge'), o.showNudge, (v) => touch!.setOptions({ showNudge: v })),
           toggle('swapSides', t('menu.swapSides'), o.swapSides, (v) => touch!.setOptions({ swapSides: v })),
           toggle('haptics', t('menu.haptics'), o.haptics, (v) => touch!.setOptions({ haptics: v })),
+          ...motionToggle(o.motionNudge),
           slider('plungerScale', t('menu.plungerSize'), o.plungerScale, 0.75, 1.5, 0.25, (v) => touch!.setOptions({ plungerScale: v })),
           helpButton(),
         ),
@@ -168,6 +171,20 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
     for (const x of extras) parts.push(x());
     panel.replaceChildren(...parts);
   };
+
+  // Nudge by jolting the phone; on iPhone the browser asks for the motion sensor first.
+  function motionToggle(on: boolean): HTMLElement[] {
+    if (!('DeviceMotionEvent' in globalThis)) return [];
+    const label = toggle('motionNudge', t('menu.motionNudge'), on, async (v) => {
+      if (!v) return touch!.setOptions({ motionNudge: false });
+      if (await requestMotionPermission()) return touch!.setOptions({ motionNudge: true });
+      const input = label.querySelector('input')!;
+      input.checked = false;
+      label.querySelector('.onoff')!.textContent = 'OFF';
+      showNotice(t('menu.motionDenied'));
+    });
+    return [label];
+  }
 
   // The help card over the paused game; closing it comes back to the menu.
   function helpButton() {

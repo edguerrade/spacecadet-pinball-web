@@ -2,6 +2,7 @@
 // plunger and nudges. Each finger keeps the action it started with until it lifts.
 import type { Action } from '../bridge';
 import { el } from './dom';
+import { MotionNudge } from './motion-nudge';
 
 export type { Action };
 export interface TouchOptions {
@@ -9,6 +10,8 @@ export interface TouchOptions {
   plungerScale: number;
   swapSides: boolean;
   haptics: boolean;
+  /** Nudge by jolting the phone (needs motion permission on iPhone). */
+  motionNudge: boolean;
 }
 export interface Rect {
   x: number;
@@ -18,7 +21,7 @@ export interface Rect {
 }
 
 const STORAGE_KEY = 'scp.touch';
-export const DEFAULT_TOUCH_OPTIONS: TouchOptions = { showNudge: true, plungerScale: 1, swapSides: false, haptics: true };
+export const DEFAULT_TOUCH_OPTIONS: TouchOptions = { showNudge: true, plungerScale: 1, swapSides: false, haptics: true, motionNudge: false };
 
 export function loadTouchOptions(): TouchOptions {
   try {
@@ -35,6 +38,14 @@ export class TouchController {
   private layer: HTMLElement;
   private buttons: Record<'plunger' | 'nudgeLeft' | 'nudgeRight' | 'nudgeUp', HTMLButtonElement>;
   private listeners: [EventTarget, string, EventListener][] = [];
+  private motion = new MotionNudge((a) => {
+    if (!this.active || this.isHeld(a)) return;
+    this.send(a, true);
+    if (this.opts.haptics) navigator.vibrate?.(25);
+    setTimeout(() => {
+      if (!this.isHeld(a)) this.send(a, false);
+    }, 80);
+  });
 
   constructor(
     private root: HTMLElement,
@@ -102,6 +113,7 @@ export class TouchController {
   }
 
   destroy(): void {
+    this.motion.stop();
     this.releaseAll();
     for (const [t, n, f] of this.listeners) t.removeEventListener(n, f);
     this.layer.remove();
@@ -116,6 +128,8 @@ export class TouchController {
     for (const k of ['nudgeLeft', 'nudgeUp', 'nudgeRight'] as const) this.buttons[k].hidden = !this.opts.showNudge;
     this.layer.style.setProperty('--plunger-scale', String(this.opts.plungerScale));
     this.layer.classList.toggle('swapped', this.opts.swapSides);
+    if (this.opts.motionNudge) this.motion.start();
+    else this.motion.stop();
   }
 
   private actionFor(e: PointerEvent): Action {

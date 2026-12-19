@@ -11,7 +11,7 @@ function pointer(type: string, target: EventTarget, id: number, x = 0, y = 400) 
 
 let root: HTMLElement;
 let calls: Call[];
-const opts: TouchOptions = { showNudge: true, plungerScale: 1, swapSides: false, haptics: false };
+const opts: TouchOptions = { showNudge: true, plungerScale: 1, swapSides: false, haptics: false, motionNudge: false };
 
 function make(o: Partial<TouchOptions> = {}) {
   calls = [];
@@ -117,6 +117,31 @@ describe('TouchController', () => {
     expect(vibrate).not.toHaveBeenCalled();
     make({ haptics: true }).tilt();
     expect(vibrate).toHaveBeenCalledWith([60, 40, 120]);
+  });
+
+  it('with motion nudging on, a jolt of the phone sends a short nudge', () => {
+    vi.useFakeTimers();
+    const jolt = (x: number, y: number) => {
+      const e = new Event('devicemotion');
+      Object.assign(e, { acceleration: { x, y, z: 0 } });
+      Object.defineProperty(e, 'timeStamp', { value: Date.now() });
+      window.dispatchEvent(e);
+    };
+    const c = make({ motionNudge: false });
+    jolt(20, 0);
+    expect(calls).toEqual([]);
+    c.setOptions({ motionNudge: true });
+    jolt(20, 0);
+    expect(calls).toEqual([['nudgeRight', true]]);
+    vi.advanceTimersByTime(100);
+    expect(calls).toEqual([['nudgeRight', true], ['nudgeRight', false]]);
+    // Not while the menu is open (controls disabled).
+    c.setEnabled(false);
+    vi.advanceTimersByTime(1000);
+    jolt(-20, 0);
+    expect(calls.length).toBe(2);
+    c.destroy();
+    vi.useRealTimers();
   });
 
   it('saves options to localStorage', () => {

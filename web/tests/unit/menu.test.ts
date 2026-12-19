@@ -18,7 +18,7 @@ function setup(s = state()) {
     command: vi.fn((c: Command, a?: number) => commands.push([c, a])),
     getState: vi.fn(() => s),
   };
-  const touch = { setEnabled: vi.fn(), getOptions: () => ({ showNudge: true, plungerScale: 1, swapSides: false, haptics: true }), setOptions: vi.fn() };
+  const touch = { setEnabled: vi.fn(), getOptions: () => ({ showNudge: true, plungerScale: 1, swapSides: false, haptics: true, motionNudge: false }), setOptions: vi.fn() };
   const store = { clear: vi.fn(async () => {}) };
   const menu = renderMenu(document.body, bridge as any, touch as any, store);
   return { commands, bridge, touch, store, menu };
@@ -50,6 +50,25 @@ describe('web menu', () => {
     (q('.touch-help button') as HTMLButtonElement).click();
     expect(q('.touch-help')).toBeNull();
     expect(q('[data-screen="menu"]').hidden).toBe(false);
+  });
+
+  it('motion nudging asks for sensor permission and stays off if refused', async () => {
+    (globalThis as any).DeviceMotionEvent = { requestPermission: vi.fn(async () => 'denied') };
+    const { touch } = setup();
+    q('[data-role="menu-button"]').click();
+    const box = q('input[name="motionNudge"]') as HTMLInputElement;
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(box.checked).toBe(false);
+    expect(touch.setOptions).not.toHaveBeenCalledWith({ motionNudge: true });
+
+    (globalThis as any).DeviceMotionEvent.requestPermission = vi.fn(async () => 'granted');
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(touch.setOptions).toHaveBeenCalledWith({ motionNudge: true });
+    delete (globalThis as any).DeviceMotionEvent;
   });
 
   it('continue resumes and re-enables touch', () => {
