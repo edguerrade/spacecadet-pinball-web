@@ -17,6 +17,10 @@ export interface MenuTouch {
 }
 export interface MenuStore {
   clear(): Promise<void>;
+  /** Downloads a file with the scores and options. */
+  exportBackup(): Promise<void>;
+  /** Restores a backup file's text (reloads the page); throws if it is not a backup. */
+  importBackup(text: string): Promise<void>;
 }
 export interface Menu {
   open(): void;
@@ -91,6 +95,27 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
     };
     return del;
   };
+  // Scores and options to a file and back (never the game files).
+  const backupButtons = () => {
+    const save = el('button', { type: 'button', textContent: t('backup.save') });
+    save.onclick = () => store.exportBackup().catch(() => showNotice(t('backup.saveFailed')));
+    const file = el('input', { type: 'file', accept: '.json,application/json', hidden: true });
+    file.dataset.role = 'backup-file';
+    file.onchange = async () => {
+      const f = file.files?.[0];
+      file.value = '';
+      if (!f || !window.confirm(t('backup.restoreConfirm'))) return;
+      try {
+        await store.importBackup(await f.text());
+      } catch {
+        showNotice(t('backup.invalid'));
+      }
+    };
+    const restore = el('button', { type: 'button', textContent: t('backup.restore') });
+    restore.onclick = () => file.click();
+    return [el('p', { className: 'muted', textContent: t('backup.explain') }), save, restore, file];
+  };
+
   const buildFailure = (message: string) => {
     const text = el('p', { textContent: message });
     text.dataset.role = 'engine-error';
@@ -167,7 +192,7 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
     scoresBox.dataset.role = 'high-scores';
     parts.push(section(t('menu.highScores'), scoresBox));
 
-    parts.push(section(t('menu.data'), deleteButton()));
+    parts.push(section(t('menu.data'), ...backupButtons(), deleteButton()));
     for (const x of extras) parts.push(x());
     panel.replaceChildren(...parts);
   };

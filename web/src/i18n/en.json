@@ -78,5 +78,11 @@
   "help.close": "Let's play!",
   "help.open": "How to play",
   "menu.motionNudge": "Nudge by moving the phone",
-  "menu.motionDenied": "No permission to use the motion sensor."
+  "menu.motionDenied": "No permission to use the motion sensor.",
+  "backup.save": "Save backup",
+  "backup.restore": "Restore backup",
+  "backup.explain": "A backup saves your high scores and options to a file, to move them to another device. It does not include the game files.",
+  "backup.restoreConfirm": "Your current high scores and options will be replaced by the backup's, and the game will restart. Continue?",
+  "backup.invalid": "That file is not a backup of this game.",
+  "backup.saveFailed": "The backup could not be saved."
 }

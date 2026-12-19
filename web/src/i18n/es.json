@@ -78,5 +78,11 @@
   "help.close": "¡A jugar!",
   "help.open": "Cómo se juega",
   "menu.motionNudge": "Empujar moviendo el móvil",
-  "menu.motionDenied": "Sin permiso para usar el sensor de movimiento."
+  "menu.motionDenied": "Sin permiso para usar el sensor de movimiento.",
+  "backup.save": "Guardar copia de seguridad",
+  "backup.restore": "Restaurar copia",
+  "backup.explain": "La copia guarda tus puntuaciones y opciones en un archivo, para pasarlas a otro dispositivo. No incluye los archivos del juego.",
+  "backup.restoreConfirm": "Se sustituirán tus puntuaciones y opciones actuales por las de la copia, y el juego se reiniciará. ¿Continuar?",
+  "backup.invalid": "Ese archivo no es una copia de seguridad de este juego.",
+  "backup.saveFailed": "No se pudo guardar la copia."
 }

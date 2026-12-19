@@ -3,6 +3,7 @@ import type { CreatePinball, EmscriptenFS, PinballModule } from './emscripten';
 import { createBridge, type Bridge } from './bridge';
 
 import { DATA_DIR, PREFS_DIR } from './engine-paths';
+import { applyPendingRestore } from './data/backup';
 export { DATA_DIR, PREFS_DIR };
 
 export interface Engine {
@@ -46,6 +47,8 @@ export async function loadEngine(canvas: HTMLCanvasElement): Promise<Engine> {
         m.addRunDependency('idbfs-load');
         m.FS.syncfs(true, (err) => {
           if (err) console.warn('IDBFS load failed', err);
+          // A backup restored before the reload: write it before the engine reads its settings.
+          if (applyPendingRestore(m.FS)) m.FS.syncfs(false, (e) => e && console.warn('IDBFS save failed', e));
           m.removeRunDependency('idbfs-load');
         });
       },

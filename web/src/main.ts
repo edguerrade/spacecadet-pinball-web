@@ -25,6 +25,7 @@ import { maybeShowTouchHelp } from './ui/touch-help';
 import { setupServiceWorker } from './ui/update-toast';
 import { buildAboutSection, buildFullscreenToggle, shouldShowIosInstallHint } from './ui/about';
 import { el } from './ui/dom';
+import { createBackup, downloadBackup, parseBackup, stageRestore } from './data/backup';
 
 setLocale(getLocale());
 setupServiceWorker();
@@ -52,6 +53,16 @@ async function boot() {
     const menu = renderMenu(ui, engine.bridge, null, {
       clear: async () => {
         clearDataSet(engine.fs);
+        await engine.syncFs();
+        location.reload();
+      },
+      exportBackup: async () => {
+        // Write the latest scores and options to the settings file first.
+        await persistAll(engine);
+        downloadBackup(createBackup(engine.fs));
+      },
+      importBackup: async (text) => {
+        stageRestore(parseBackup(text));
         await engine.syncFs();
         location.reload();
       },

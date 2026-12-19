@@ -19,7 +19,7 @@ function setup(s = state()) {
     getState: vi.fn(() => s),
   };
   const touch = { setEnabled: vi.fn(), getOptions: () => ({ showNudge: true, plungerScale: 1, swapSides: false, haptics: true, motionNudge: false }), setOptions: vi.fn() };
-  const store = { clear: vi.fn(async () => {}) };
+  const store = { clear: vi.fn(async () => {}), exportBackup: vi.fn(async () => {}), importBackup: vi.fn(async (_t: string) => {}) };
   const menu = renderMenu(document.body, bridge as any, touch as any, store);
   return { commands, bridge, touch, store, menu };
 }
@@ -69,6 +69,26 @@ describe('web menu', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(touch.setOptions).toHaveBeenCalledWith({ motionNudge: true });
     delete (globalThis as any).DeviceMotionEvent;
+  });
+
+  it('saves a backup and restores one after confirming', async () => {
+    const { store } = setup();
+    q('[data-role="menu-button"]').click();
+    byText('Guardar copia de seguridad').click();
+    expect(store.exportBackup).toHaveBeenCalled();
+
+    const file = q('input[data-role="backup-file"]') as HTMLInputElement;
+    expect(file.accept).toContain('.json');
+    const f = new File(['{"format":"scp-backup"}'], 'copia.json', { type: 'application/json' });
+    Object.defineProperty(file, 'files', { value: [f], configurable: true });
+    window.confirm = vi.fn(() => false);
+    file.dispatchEvent(new Event('change'));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(store.importBackup).not.toHaveBeenCalled();
+    window.confirm = vi.fn(() => true);
+    file.dispatchEvent(new Event('change'));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(store.importBackup).toHaveBeenCalledWith('{"format":"scp-backup"}');
   });
 
   it('continue resumes and re-enables touch', () => {
