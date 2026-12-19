@@ -1,7 +1,7 @@
 // Typed wrapper around the engine's web_* exports and `pinball:*` events.
 import type { PinballModule } from './emscripten';
 
-export type BridgeEvent = 'error' | 'ready' | 'state' | 'layout' | 'sync' | 'restart' | 'dialog' | 'textinput';
+export type BridgeEvent = 'error' | 'ready' | 'state' | 'layout' | 'sync' | 'restart' | 'dialog' | 'textinput' | 'tilt';
 
 export type Action = 'left' | 'right' | 'plunger' | 'nudgeLeft' | 'nudgeRight' | 'nudgeUp';
 // Same order as GameBindings in SpaceCadetPinball/options.h.

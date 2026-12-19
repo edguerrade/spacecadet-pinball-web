@@ -115,6 +115,11 @@ void web::OnLayout(float x, float y, float w, float h)
 	web_dispatch_js("layout", json);
 }
 
+void web::OnTilt()
+{
+	web_dispatch_js("tilt", "{}");
+}
+
 void web::RequestRestart()
 {
 	SaveSettingsAndScores();

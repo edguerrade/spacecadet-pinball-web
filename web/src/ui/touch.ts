@@ -140,6 +140,12 @@ export class TouchController {
     if (already) return;
     this.send(a, true);
     if (this.opts.haptics && (a === 'left' || a === 'right')) navigator.vibrate?.(10);
+    if (this.opts.haptics && a.startsWith('nudge')) navigator.vibrate?.(25);
+  }
+
+  /** The table tilted: a long buzz so the player feels it. */
+  tilt(): void {
+    if (this.opts.haptics) navigator.vibrate?.([60, 40, 120]);
   }
 
   private up(e: PointerEvent) {

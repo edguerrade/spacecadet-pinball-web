@@ -102,6 +102,23 @@ describe('TouchController', () => {
     expect(vibrate).toHaveBeenCalledWith(10);
   });
 
+  it('nudges give a firmer buzz than flippers', () => {
+    const vibrate = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    make({ haptics: true });
+    pointer('pointerdown', button('nudgeLeft'), 1, 10, 400);
+    expect(vibrate).toHaveBeenCalledWith(25);
+  });
+
+  it('a tilt gives a long buzz, only with haptics on', () => {
+    const vibrate = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    make({ haptics: false }).tilt();
+    expect(vibrate).not.toHaveBeenCalled();
+    make({ haptics: true }).tilt();
+    expect(vibrate).toHaveBeenCalledWith([60, 40, 120]);
+  });
+
   it('saves options to localStorage', () => {
     const c = make();
     c.setOptions({ swapSides: true });

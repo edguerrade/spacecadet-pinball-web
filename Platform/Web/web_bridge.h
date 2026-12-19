@@ -25,6 +25,8 @@ namespace web
 	void OnTextInput(bool active);
 	// Board rectangle in window pixels; emits `pinball:layout` (CSS pixels) when it changes.
 	void OnLayout(float x, float y, float w, float h);
+	// The table tilted (too many nudges); emits `pinball:tilt`. Notification only.
+	void OnTilt();
 	// Saves settings and asks the shell to persist storage and reload.
 	void RequestRestart();
 }

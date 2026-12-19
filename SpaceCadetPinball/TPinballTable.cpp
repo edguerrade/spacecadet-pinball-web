@@ -1,5 +1,8 @@
 #include "pch.h"
 #include "TPinballTable.h"
+#ifdef __EMSCRIPTEN__
+#include "web_bridge.h"
+#endif
 
 
 #include "control.h"
@@ -303,6 +306,9 @@ void TPinballTable::tilt(float time)
 		LightGroup->Message(MessageCode::TLightTurnOffTimed, 0);
 		TiltLockFlag = 1;
 		control::table_control_handler(MessageCode::SetTiltLock);
+#ifdef __EMSCRIPTEN__
+		web::OnTilt();
+#endif
 	}
 }
 
