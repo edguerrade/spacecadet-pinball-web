@@ -60,3 +60,5 @@ button.danger { background: #5c1f1f; border-color: #8a3030; }
 .name-entry[hidden] { display: none; }
 .name-entry label { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .name-entry input { font-size: 18px; padding: 8px; }
+.slider-label { display: flex; justify-content: space-between; gap: 8px; }
+.slider-value { font-variant-numeric: tabular-nums; opacity: 0.8; }

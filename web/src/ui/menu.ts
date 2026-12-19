@@ -39,6 +39,20 @@ function slider(name: string, label: string, value: number, min: number, max: nu
   return el('label', { className: 'slider' }, el('span', { textContent: label }), input);
 }
 
+const percent = (v: number) => new Intl.NumberFormat(getLocale(), { style: 'percent' }).format(v / 100);
+
+// Volume (0..100): applied live while dragging, with the percentage shown.
+function volumeSlider(name: string, label: string, value: number, onChange: (v: number) => void) {
+  const input = el('input', { type: 'range', name, min: '0', max: '100', step: '5', value: String(value) });
+  const shown = el('span', { className: 'slider-value', textContent: percent(value) });
+  shown.dataset.valueFor = name;
+  input.oninput = () => {
+    shown.textContent = percent(Number(input.value));
+    onChange(Number(input.value));
+  };
+  return el('label', { className: 'slider' }, el('span', { className: 'slider-label' }, el('span', { textContent: label }), shown), input);
+}
+
 function select(name: string, label: string, options: [string, string][], value: string, onChange: (v: string) => void) {
   const s = el('select', { name }, ...options.map(([v, txt]) => el('option', { value: v, textContent: txt })));
   s.value = value;
@@ -89,9 +103,9 @@ export function renderMenu(root: HTMLElement, bridge: Pick<Bridge, 'command' | '
       section(
         t('menu.sound'),
         toggle('sounds', t('menu.sounds'), s.sounds, (v) => bridge.command(Command.SetSounds, v ? 1 : 0)),
-        slider('soundVolume', t('menu.soundVolume'), s.soundVolume, 0, 100, 5, (v) => bridge.command(Command.SetSoundVolume, v)),
+        volumeSlider('soundVolume', t('menu.soundVolume'), s.soundVolume, (v) => bridge.command(Command.SetSoundVolume, v)),
         toggle('music', t('menu.music'), s.music, (v) => bridge.command(Command.SetMusic, v ? 1 : 0)),
-        slider('musicVolume', t('menu.musicVolume'), s.musicVolume, 0, 100, 5, (v) => bridge.command(Command.SetMusicVolume, v)),
+        volumeSlider('musicVolume', t('menu.musicVolume'), s.musicVolume, (v) => bridge.command(Command.SetMusicVolume, v)),
       ),
     ];
 

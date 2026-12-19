@@ -119,3 +119,42 @@ describe('engine failure', () => {
     expect(bridge.getState).not.toHaveBeenCalled();
   });
 });
+
+// Spanish puts a no-break space before %; compare with a plain space.
+const shown = (name: string) => q(`[data-value-for="${name}"]`).textContent!.replace(/\u00a0/g, ' ');
+
+describe('volume sliders', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    setLocale('es');
+  });
+
+  for (const [name, cmd] of [['musicVolume', Command.SetMusicVolume], ['soundVolume', Command.SetSoundVolume]] as const) {
+    it(`${name}: shows the current percentage`, () => {
+      setup(state({ [name]: 70 }));
+      q('[data-role="menu-button"]').click();
+      expect(shown(name)).toBe('70 %');
+    });
+
+    it(`${name}: applies the volume live while dragging and updates the percentage`, () => {
+      const { commands } = setup(state({ [name]: 70 }));
+      q('[data-role="menu-button"]').click();
+      const input = q(`input[name="${name}"]`) as HTMLInputElement;
+      input.value = '35';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      expect(commands).toContainEqual([cmd, 35]);
+      expect(shown(name)).toBe('35 %');
+      input.value = '40';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(commands.filter(([c]) => c === cmd)).toEqual([[cmd, 35], [cmd, 40]]);
+    });
+  }
+
+  it('the percentage follows the interface language', () => {
+    setLocale('en');
+    setup(state({ musicVolume: 70 }));
+    q('[data-role="menu-button"]').click();
+    expect(shown('musicVolume')).toBe('70%');
+  });
+});
