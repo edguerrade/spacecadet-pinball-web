@@ -21,6 +21,8 @@ namespace web
 	void OnFrame(WebGameState state);
 	// An engine dialog (ImGui modal) opened or closed; the shell lets taps through to it.
 	void OnDialog(bool open);
+	// ImGui started or stopped wanting text (the high-score name field).
+	void OnTextInput(bool active);
 	// Board rectangle in window pixels; emits `pinball:layout` (CSS pixels) when it changes.
 	void OnLayout(float x, float y, float w, float h);
 	// Saves settings and asks the shell to persist storage and reload.

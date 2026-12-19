@@ -54,3 +54,9 @@ select { font: inherit; color: var(--fg); background: #222a36; border: 1px solid
 button.danger { background: #5c1f1f; border-color: #8a3030; }
 [hidden] { display: none !important; }
 .update-toast { display: flex; gap: 12px; align-items: center; }
+.name-entry { position: absolute; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%);
+  display: flex; gap: 8px; align-items: end; width: min(420px, calc(100% - 24px)); padding: 12px;
+  background: var(--panel); border: 1px solid #2a2f3a; border-radius: 12px; }
+.name-entry[hidden] { display: none; }
+.name-entry label { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.name-entry input { font-size: 18px; padding: 8px; }

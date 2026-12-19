@@ -12,6 +12,7 @@ import { getLocale, setLocale, t } from './i18n';
 import { prepareMusic } from './audio/music';
 import { showNotice } from './ui/notice';
 import { setupTouch } from './ui/touch-setup';
+import { installTextInput } from './ui/text-input';
 import { installResize } from './ui/resize';
 import { setupServiceWorker } from './ui/update-toast';
 import { buildAboutSection, buildFullscreenToggle, shouldShowIosInstallHint } from './ui/about';
@@ -55,6 +56,7 @@ async function boot() {
       touchController = touch;
       menu.setTouch(touch);
       engine.bridge.command(Command.SetHideImGuiMenu, 1);
+      installTextInput(engine.bridge);
     });
     engine.bridge.on('error', (d) => d?.fatal && menu.showError(t('engine.failed')));
     engine.start(regressionArgs(location.search));

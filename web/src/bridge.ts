@@ -1,7 +1,7 @@
 // Typed wrapper around the engine's web_* exports and `pinball:*` events.
 import type { PinballModule } from './emscripten';
 
-export type BridgeEvent = 'error' | 'ready' | 'state' | 'layout' | 'sync' | 'restart' | 'dialog';
+export type BridgeEvent = 'error' | 'ready' | 'state' | 'layout' | 'sync' | 'restart' | 'dialog' | 'textinput';
 
 export type Action = 'left' | 'right' | 'plunger' | 'nudgeLeft' | 'nudgeRight' | 'nudgeUp';
 // Same order as GameBindings in SpaceCadetPinball/options.h.
@@ -51,7 +51,14 @@ export interface Bridge {
   resetTiming(): void;
   /** Writes options and high scores to the (in-memory) file system. */
   save(): void;
+  /** Types text into the engine's focused text field (high-score name). */
+  typeText(text: string): void;
+  pressKey(key: TextKey): void;
 }
+
+export type TextKey = 'backspace' | 'enter';
+// Same order as `WebTextKey` in Platform/Web/web_bridge.cpp.
+const TEXT_KEY: Record<TextKey, number> = { backspace: 0, enter: 1 };
 
 export function createBridge(module: PinballModule | null, target: EventTarget = window): Bridge {
   const call = (name: string, ret: string | null = null, args: string[] = []) =>
@@ -62,7 +69,11 @@ export function createBridge(module: PinballModule | null, target: EventTarget =
   const command = call('web_command', null, ['number', 'number']);
   const resetTiming = call('web_reset_timing');
   const getState = call('web_get_state', 'string', []);
+  const textInput = call('web_text_input', null, ['string']);
+  const textKey = call('web_text_key', null, ['number']);
   return {
+    typeText: (text) => textInput(text),
+    pressKey: (key) => textKey(TEXT_KEY[key]),
     input: (action, down) => input(ACTION_BINDING[action], down ? 1 : 0),
     save: () => save(),
     resetTiming: () => resetTiming(),

@@ -35,7 +35,7 @@ Plataformas: Android Chrome (P1), iPhone Safari en el navegador (P2) y como app 
 | Rotar entre vertical y horizontal | ☐ | ☐ | ☐ | — | — | — |
 | Segundo plano a mitad de partida: vuelve en pausa y sin salto de bola | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Las opciones y las puntuaciones máximas se conservan al recargar | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| Escribir el nombre de una puntuación máxima (teclado virtual) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Escribir el nombre de una puntuación máxima: en táctil aparece un campo arriba; al tocarlo se abre el teclado y el nombre aparece en el diálogo del juego | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Funciona sin conexión tras la primera visita | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Aviso de actualización tras desplegar una versión nueva | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Mando (gamepad): flippers, lanzador y menú. El port SDL2 de Emscripten incluye el driver `SDL_JOYSTICK_EMSCRIPTEN`, que usa la Gamepad API; no se ha probado con un mando real | ☐ | — | — | ☐ | ☐ | ☐ |

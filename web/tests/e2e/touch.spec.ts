@@ -31,3 +31,27 @@ test('on a phone the touch controls appear and send actions to the engine', asyn
     ['plunger', false],
   ]);
 });
+
+test('on a phone the high-score name can be typed with the on-screen keyboard', async ({ page }) => {
+  await ignoreEngineErrors(page);
+  await page.goto('./');
+  await page.locator('input[data-input="files"]').setInputFiles([
+    { name: 'PINBALL.DAT', mimeType: 'application/octet-stream', buffer: fakeDat() },
+  ]);
+  await page.getByRole('button', { name: /Jugar|Play/ }).tap();
+  await expect(page.locator('[data-action="plunger"]')).toBeVisible();
+  await page.evaluate(() => {
+    const b = (window as any).__pinballEngine.bridge;
+    (window as any).__typed = [];
+    b.typeText = (s: string) => (window as any).__typed.push(s);
+    b.pressKey = (k: string) => (window as any).__typed.push(`<${k}>`);
+    window.dispatchEvent(new CustomEvent('pinball:textinput', { detail: { active: true } }));
+  });
+  const field = page.locator('input[data-role="name-input"]');
+  await expect(field).toBeVisible();
+  await field.tap();
+  await page.keyboard.type('ANA');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => (window as any).__typed)).toEqual(['A', 'N', 'A', '<backspace>', '<enter>']);
+});

@@ -60,5 +60,7 @@
   "about.privacy": "Tus archivos, opciones y puntuaciones no salen de tu dispositivo.",
   "about.version": "Versión",
   "ios.hint": "Para jugar a pantalla completa en el iPhone: Compartir → Añadir a pantalla de inicio.",
-  "engine.failed": "El juego no ha podido cargar los datos del juego. Puede que algún archivo esté dañado o incompleto: borra los datos y vuelve a importarlos."
+  "engine.failed": "El juego no ha podido cargar los datos del juego. Puede que algún archivo esté dañado o incompleto: borra los datos y vuelve a importarlos.",
+  "name.label": "Tu nombre",
+  "name.ok": "Aceptar"
 }

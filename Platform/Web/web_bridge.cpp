@@ -75,6 +75,15 @@ void web::OnDialog(bool open)
 	web_dispatch_js("dialog", open ? "{\"open\":true}" : "{\"open\":false}");
 }
 
+void web::OnTextInput(bool active)
+{
+	static bool last = false;
+	if (active == last)
+		return;
+	last = active;
+	web_dispatch_js("textinput", active ? "{\"active\":true}" : "{\"active\":false}");
+}
+
 static float DevicePixelRatio = 1;
 
 void web::OnLayout(float x, float y, float w, float h)
@@ -250,5 +259,69 @@ EMSCRIPTEN_KEEPALIVE void web_input(int binding, int down)
 		pb::BindingDown(b);
 	else
 		pb::BindingUp(b);
+}
+
+// Text typed in the shell's name field (touch devices), sent as SDL text events
+// so ImGui receives it exactly like keyboard typing.
+EMSCRIPTEN_KEEPALIVE void web_text_input(const char* utf8)
+{
+	if (!utf8 || !winmain::MainWindow)
+		return;
+	SDL_Event event{};
+	event.type = SDL_TEXTINPUT;
+	event.text.windowID = SDL_GetWindowID(winmain::MainWindow);
+	const size_t max = sizeof event.text.text - 1;
+	for (auto p = utf8; *p;)
+	{
+		// Split into chunks that fit the event, never inside a UTF-8 sequence.
+		size_t n = 0;
+		while (p[n] && n < max)
+		{
+			size_t len = 1;
+			while (p[n + len] && (static_cast<unsigned char>(p[n + len]) & 0xC0) == 0x80)
+				len++;
+			if (n + len > max)
+				break;
+			n += len;
+		}
+		if (n == 0)
+			break;
+		memcpy(event.text.text, p, n);
+		event.text.text[n] = 0;
+		SDL_PushEvent(&event);
+		p += n;
+	}
+}
+
+// Same order as `TextKey` in web/src/bridge.ts.
+enum class WebTextKey : int { Backspace = 0, Enter };
+
+EMSCRIPTEN_KEEPALIVE void web_text_key(int key)
+{
+	if (!winmain::MainWindow)
+		return;
+	SDL_Keycode sym;
+	SDL_Scancode scancode;
+	switch (static_cast<WebTextKey>(key))
+	{
+	case WebTextKey::Backspace:
+		sym = SDLK_BACKSPACE, scancode = SDL_SCANCODE_BACKSPACE;
+		break;
+	case WebTextKey::Enter:
+		sym = SDLK_RETURN, scancode = SDL_SCANCODE_RETURN;
+		break;
+	default:
+		return;
+	}
+	SDL_Event event{};
+	event.key.windowID = SDL_GetWindowID(winmain::MainWindow);
+	event.key.keysym.sym = sym;
+	event.key.keysym.scancode = scancode;
+	event.type = SDL_KEYDOWN;
+	event.key.state = SDL_PRESSED;
+	SDL_PushEvent(&event);
+	event.type = SDL_KEYUP;
+	event.key.state = SDL_RELEASED;
+	SDL_PushEvent(&event);
 }
 }

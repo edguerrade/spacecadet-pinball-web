@@ -60,5 +60,7 @@
   "about.privacy": "Your files, options and scores never leave your device.",
   "about.version": "Version",
   "ios.hint": "To play full screen on iPhone: Share → Add to Home Screen.",
-  "engine.failed": "The game could not load the game data. A file may be damaged or incomplete: delete the data and import it again."
+  "engine.failed": "The game could not load the game data. A file may be damaged or incomplete: delete the data and import it again.",
+  "name.label": "Your name",
+  "name.ok": "OK"
 }
