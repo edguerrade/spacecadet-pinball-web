@@ -78,9 +78,14 @@ Ya cubierto por tests automáticos sin datos del juego (Vitest y Playwright en C
 - pausa en segundo plano;
 - modo sin conexión.
 
-## 4. Para la próxima iteración
+## 4. Estética del juego
 
-- Adaptar los menús y los controles web (menú, deslizadores, botones táctiles, campo del nombre, botón 🔊/🔇) a la estética del juego.
+Hecho: la interfaz web imita el marcador original (marco metálico con bisel, pantallas negras, cifras de matriz de puntos, rótulos rojos, interruptores ON/OFF). Fuentes libres SIL OFL 1.1 alojadas en la propia web y precacheadas (licencias en `licenses/fonts.txt`). Revisado con capturas en Pixel 7 emulado (español e inglés) y escritorio.
+
+| Prueba en dispositivo | P1 | P2 | P3 | P4 | P5 | P6 |
+|---|---|---|---|---|---|---|
+| Se lee bien al sol y con poco brillo; los ON/OFF y porcentajes se distinguen | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Las fuentes se ven también sin conexión | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 
 ## 5. Antes de publicar
 

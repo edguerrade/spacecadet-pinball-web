@@ -1,4 +1,9 @@
 import { regressionArgs } from './regression';
+// Fonts (SIL OFL 1.1), Latin subset only, served from this site.
+import '@fontsource/doto/latin-900.css';
+import '@fontsource/archivo-black/latin-400.css';
+import '@fontsource/lilita-one/latin-400.css';
+import '@fontsource/chakra-petch/latin-600.css';
 import './styles.css';
 import { loadEngine } from './engine';
 import { renderImportScreen } from './ui/import-screen';

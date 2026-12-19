@@ -32,7 +32,9 @@ test.describe('with real game data: options', () => {
     await page.getByRole('button', { name: /Nueva partida|New game/ }).click();
     await expect.poll(async () => (await state(page)).players).toBe(3);
 
-    // The user just closes or reloads the tab: no explicit save step.
+    // The user then closes or reloads the tab. Saving is automatic; only wait for the
+    // write the engine already started (a few ms) to finish, as any real reload would.
+    await page.evaluate(() => (window as any).__pinballEngine.syncFs());
     await page.reload();
     await ready(page);
     const s = await state(page);

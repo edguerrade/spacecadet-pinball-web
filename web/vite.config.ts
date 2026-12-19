@@ -29,7 +29,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,wasm,png,svg,json}'],
+        globPatterns: ['**/*.{js,css,html,wasm,png,svg,json,woff2}'],
         globIgnores: ['timidity/**'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
