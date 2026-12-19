@@ -62,5 +62,7 @@
   "ios.hint": "To play full screen on iPhone: Share → Add to Home Screen.",
   "engine.failed": "The game could not load the game data. A file may be damaged or incomplete: delete the data and import it again.",
   "name.label": "Your name",
-  "name.ok": "OK"
+  "name.ok": "OK",
+  "mute.on": "Mute music",
+  "mute.off": "Unmute music"
 }

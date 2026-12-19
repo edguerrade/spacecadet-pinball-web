@@ -30,7 +30,7 @@ const section = (title: string, ...children: Node[]) => el('section', { classNam
 function toggle(name: string, label: string, checked: boolean, onChange: (v: boolean) => void) {
   const input = el('input', { type: 'checkbox', name, checked });
   input.onchange = () => onChange(input.checked);
-  return el('label', { className: 'toggle' }, input, el('span', { textContent: label }));
+  return el('label', { className: 'toggle' }, el('span', { textContent: label }), input);
 }
 
 function slider(name: string, label: string, value: number, min: number, max: number, step: number, onChange: (v: number) => void) {

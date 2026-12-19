@@ -135,7 +135,11 @@ enum class WebCommand : int
 	SetResolution,
 	SetPrefer3DPB,
 	SetHideImGuiMenu,
+	SetMusicMuted,
 };
+
+// Quick mute: the music keeps playing at volume 0; Options.MusicVolume is kept.
+static bool MusicMuted = false;
 
 static int PercentToVolume(int percent)
 {
@@ -175,7 +179,7 @@ EMSCRIPTEN_KEEPALIVE void web_command(int cmd, int arg)
 		break;
 	case WebCommand::SetMusicVolume:
 		opt.MusicVolume = PercentToVolume(arg);
-		if (tableLoaded)
+		if (tableLoaded && !MusicMuted)
 			midi::SetVolume(opt.MusicVolume);
 		break;
 	case WebCommand::SetLanguage:
@@ -193,6 +197,12 @@ EMSCRIPTEN_KEEPALIVE void web_command(int cmd, int arg)
 	case WebCommand::SetPrefer3DPB:
 		if (opt.Prefer3DPBGameData != (arg != 0))
 			options::toggle(Menu1::Prefer3DPBGameData);
+		break;
+	case WebCommand::SetMusicMuted:
+		MusicMuted = arg != 0;
+		// midi::Volume is reapplied on every track change, so 0 keeps later songs silent too.
+		if (tableLoaded)
+			midi::SetVolume(MusicMuted ? 0 : opt.MusicVolume);
 		break;
 	case WebCommand::SetHideImGuiMenu:
 		winmain::WebHideImGuiMenu = arg != 0;

@@ -62,5 +62,7 @@
   "ios.hint": "Para jugar a pantalla completa en el iPhone: Compartir → Añadir a pantalla de inicio.",
   "engine.failed": "El juego no ha podido cargar los datos del juego. Puede que algún archivo esté dañado o incompleto: borra los datos y vuelve a importarlos.",
   "name.label": "Tu nombre",
-  "name.ok": "Aceptar"
+  "name.ok": "Aceptar",
+  "mute.on": "Silenciar música",
+  "mute.off": "Activar música"
 }

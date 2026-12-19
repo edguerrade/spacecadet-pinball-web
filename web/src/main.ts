@@ -13,6 +13,7 @@ import { prepareMusic } from './audio/music';
 import { showNotice } from './ui/notice';
 import { setupTouch } from './ui/touch-setup';
 import { installTextInput } from './ui/text-input';
+import { installMuteButton } from './ui/mute-button';
 import { installResize } from './ui/resize';
 import { setupServiceWorker } from './ui/update-toast';
 import { buildAboutSection, buildFullscreenToggle, shouldShowIosInstallHint } from './ui/about';
@@ -61,6 +62,8 @@ async function boot() {
     installTextInput(engine.bridge);
     engine.bridge.on('error', (d) => d?.fatal && menu.showError(t('engine.failed')));
     engine.start(regressionArgs(location.search));
+    // After start: the engine's audio exists now, so a saved mute applies at once.
+    installMuteButton(engine.bridge);
     installResize((w, h, dpr) => engine.bridge.resize(w, h, dpr));
   };
 

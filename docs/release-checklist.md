@@ -31,6 +31,7 @@ Plataformas: Android Chrome (P1), iPhone Safari en el navegador (P2) y como app 
 | Importar archivos sueltos | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Importar un ZIP | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Partida completa, con sonido y música | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Botón 🔊/🔇: silencia la música sin pausar, la canción sigue por donde iba al reactivarla y el silencio se recuerda al recargar | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Multitáctil: los dos flippers a la vez, y un dedo que cruza la mitad | ☐ | ☐ | ☐ | — | — | — |
 | Rotar entre vertical y horizontal | ☐ | ☐ | ☐ | — | — | — |
 | Segundo plano a mitad de partida: vuelve en pausa y sin salto de bola | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |

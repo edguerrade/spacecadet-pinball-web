@@ -20,6 +20,7 @@ export enum Command {
   SetResolution = 8,
   SetPrefer3DPB = 9,
   SetHideImGuiMenu = 10,
+  SetMusicMuted = 11,
 }
 
 export interface GameState {

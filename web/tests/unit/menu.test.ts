@@ -158,3 +158,18 @@ describe('volume sliders', () => {
     expect(shown('musicVolume')).toBe('70%');
   });
 });
+
+describe('menu layout', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    setLocale('es');
+  });
+
+  it('toggles show the text first and the checkbox after it, like the other rows', () => {
+    setup();
+    q('[data-role="menu-button"]').click();
+    const label = q('input[name="music"]').closest('label')!;
+    expect(label.firstElementChild!.textContent).toBe('Música');
+    expect(label.lastElementChild!.getAttribute('name')).toBe('music');
+  });
+});
