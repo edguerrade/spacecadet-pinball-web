@@ -19,11 +19,18 @@ export async function filesFromZip(file: File | Blob): Promise<ImportedFile[]> {
     .map(([path, data]) => ({ path, data }));
 }
 
-export async function expandZips(files: ImportedFile[]): Promise<ImportedFile[]> {
+export const isMsi = (f: ImportedFile) => /\.msi$/i.test(f.path);
+
+// Expands .zip archives and .msi installers into the files they contain. The .msi reader
+// is only downloaded when an installer is actually given.
+export async function expandArchives(files: ImportedFile[]): Promise<ImportedFile[]> {
   const out: ImportedFile[] = [];
   for (const f of files) {
     if (/\.zip$/i.test(f.path)) out.push(...(await filesFromZip(new Blob([f.data as BlobPart]))));
-    else out.push(f);
+    else if (isMsi(f)) {
+      const { filesFromMsi } = await import('./msi');
+      out.push(...filesFromMsi(f.data));
+    } else out.push(f);
   }
   return out;
 }

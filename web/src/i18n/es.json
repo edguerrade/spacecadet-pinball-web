@@ -1,7 +1,7 @@
 {
   "app.title": "Space Cadet Pinball",
   "import.intro": "Para jugar necesitas los archivos originales del juego.",
-  "import.drop": "Arrastra aquí la carpeta «Pinball» o un .zip",
+  "import.drop": "Arrastra aquí la carpeta «Pinball», un .zip o el instalador .msi",
   "import.pickFiles": "Elegir archivos",
   "import.pickFolder": "Elegir carpeta",
   "import.privacy": "Tus archivos no salen de tu dispositivo.",
@@ -64,5 +64,8 @@
   "name.label": "Tu nombre",
   "name.ok": "Aceptar",
   "mute.on": "Silenciar música",
-  "mute.off": "Activar música"
+  "mute.off": "Activar música",
+  "import.extracting": "Extrayendo el instalador…",
+  "import.error.msi-read": "No se ha podido leer el instalador .msi. Prueba a subir los archivos sueltos.",
+  "import.error.msi-compression": "Este instalador usa una compresión que no se puede abrir aquí. Sube los archivos sueltos del juego."
 }

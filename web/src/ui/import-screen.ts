@@ -1,6 +1,6 @@
 // First-visit screen: lets the user hand over their own game files.
 import { detectDataSet, type DetectOk, type ImportedFile } from '../data/detect';
-import { expandZips, filesFromDataTransfer, filesFromFileList } from '../data/sources';
+import { expandArchives, filesFromDataTransfer, filesFromFileList, isMsi } from '../data/sources';
 import { t } from '../i18n';
 import { el } from './dom';
 
@@ -8,7 +8,7 @@ export function renderImportScreen(root: HTMLElement, onDone: (r: DetectOk) => v
   const status = el('div', { className: 'status' });
   status.setAttribute('aria-live', 'polite');
 
-  const filesInput = el('input', { type: 'file', multiple: true, accept: '.dat,.wav,.mid,.mds,.zip', hidden: true });
+  const filesInput = el('input', { type: 'file', multiple: true, accept: '.dat,.wav,.mid,.mds,.zip,.msi', hidden: true });
   filesInput.dataset.input = 'files';
   const folderInput = el('input', { type: 'file', hidden: true });
   folderInput.dataset.input = 'folder';
@@ -51,8 +51,13 @@ export function renderImportScreen(root: HTMLElement, onDone: (r: DetectOk) => v
     status.replaceChildren(el('p', { textContent: t('import.reading') }));
     let result;
     try {
-      result = detectDataSet(await expandZips(await load()));
-    } catch {
+      const files = await load();
+      if (files.some(isMsi)) status.replaceChildren(el('p', { textContent: t('import.extracting') }));
+      result = detectDataSet(await expandArchives(files));
+    } catch (e) {
+      const reason = e instanceof Error ? e.message : '';
+      if (reason === 'unsupported-compression') return showError(t('import.error.msi-compression'));
+      if (reason === 'msi-read') return showError(t('import.error.msi-read'));
       return showError(t('import.error.read'));
     }
     if (!result.ok) return showError(t(`import.error.${result.error}`));
