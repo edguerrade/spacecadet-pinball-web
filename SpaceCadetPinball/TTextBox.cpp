@@ -8,6 +8,11 @@
 #include "render.h"
 #include "score.h"
 #include "timer.h"
+#ifdef __EMSCRIPTEN__
+#include "layout.h"
+#include "TPinballTable.h"
+#include "winmain.h"
+#endif
 
 
 TTextBox::TTextBox(TPinballTable* table, int groupIndex) : TPinballComponent(table, groupIndex, true)
@@ -163,7 +168,29 @@ void TTextBox::DrawImGui()
 	rect.w = Width;
 	rect.h = Height;
 
+	auto fontScale = fullscrn::GetScreenToPinballRatio();
+#ifdef __EMSCRIPTEN__
+	{
+		// Web: the board and the score panel are placed independently (the panel sits
+		// above the table in portrait), so follow the part this text box belongs to.
+		int outW, outH;
+		SDL_GetRendererOutputSize(winmain::Renderer, &outW, &outH);
+		auto vW = render::vscreen->Width, vH = render::vscreen->Height;
+		auto boardW = static_cast<int>(round(vW * (static_cast<float>(pb::MainTable->Width) / vW)));
+		auto l = ComputeLayout(outW, outH, vW, vH, boardW, true);
+		auto r = MapVScreenRect(l, vW, vH, boardW, {
+			                        static_cast<float>(rect.x), static_cast<float>(rect.y),
+			                        static_cast<float>(rect.w), static_cast<float>(rect.h)
+		                        });
+		rect = {
+			static_cast<int>(round(r.x)), static_cast<int>(round(r.y)),
+			static_cast<int>(round(r.w)), static_cast<int>(round(r.h))
+		};
+		fontScale = MapVScreenScale(l, vW, boardW, static_cast<float>(OffsetX));
+	}
+#else
 	rect = fullscrn::GetScreenRectFromPinballRect(rect);
+#endif
 
 	ImGui::SetNextWindowPos(ImVec2(static_cast<float>(rect.x), static_cast<float>(rect.y)));
 	ImGui::SetNextWindowSize(ImVec2(static_cast<float>(rect.w), static_cast<float>(rect.h)));
@@ -172,7 +199,7 @@ void TTextBox::DrawImGui()
 	snprintf(windowName, sizeof(windowName), "TTextBox_%p", static_cast<void*>(this));
 	if (ImGui::Begin(windowName, nullptr, window_flags))
 	{
-		ImGui::SetWindowFontScale(fullscrn::GetScreenToPinballRatio());
+		ImGui::SetWindowFontScale(fontScale);
 
 		// ToDo: centered text in FT
 		ImGui::PushStyleColor(ImGuiCol_Text, pb::TextBoxColor);

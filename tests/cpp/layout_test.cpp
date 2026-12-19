@@ -47,8 +47,44 @@ static void board_never_takes_more_than_seventy_percent_of_height_in_portrait()
 	assert(l.sidebar.h > 0);
 }
 
+static void text_rect_in_sidebar_follows_the_sidebar_in_portrait()
+{
+	auto l = ComputeLayout(390, 844, 640, 480, 375, true);
+	// A text box inside the sidebar part of the virtual screen (x >= 375)
+	LayoutRect r = MapVScreenRect(l, 640, 480, 375, {400, 100, 200, 40});
+	const auto s = l.sidebar.w / 265;
+	assert(near(r.x, l.sidebar.x + 25 * s));
+	assert(near(r.y, l.sidebar.y + 100 * s));
+	assert(near(r.w, 200 * s));
+	assert(near(r.h, 40 * s));
+	assert(near(MapVScreenScale(l, 640, 375, 400), s));
+}
+
+static void text_rect_in_board_follows_the_board()
+{
+	auto l = ComputeLayout(390, 844, 640, 480, 375, true);
+	LayoutRect r = MapVScreenRect(l, 640, 480, 375, {10, 20, 30, 40});
+	const auto s = l.board.w / 375;
+	assert(near(r.x, l.board.x + 10 * s));
+	assert(near(r.y, l.board.y + 20 * s));
+	assert(near(r.w, 30 * s));
+	assert(near(MapVScreenScale(l, 640, 375, 10), s));
+}
+
+static void text_rect_in_landscape_matches_the_plain_scale()
+{
+	auto l = ComputeLayout(1280, 720, 640, 480, 375, true);
+	LayoutRect r = MapVScreenRect(l, 640, 480, 375, {400, 100, 200, 40});
+	assert(near(r.x, 160 + 400 * 1.5f));
+	assert(near(r.y, 100 * 1.5f));
+	assert(near(r.w, 300));
+}
+
 int main()
 {
+	text_rect_in_sidebar_follows_the_sidebar_in_portrait();
+	text_rect_in_board_follows_the_board();
+	text_rect_in_landscape_matches_the_plain_scale();
 	landscape_keeps_original_arrangement();
 	portrait_puts_sidebar_above_and_board_at_the_bottom();
 	portrait_not_allowed_falls_back_to_landscape();

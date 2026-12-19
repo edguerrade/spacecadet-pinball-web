@@ -2860,7 +2860,7 @@ const TextArray translations::Translations =
 			{ Lang::German, "Spieler 3 - Neue Kugel" },
 			{ Lang::Greek, "Παίκτης 3, επανάληψη" },
 			{ Lang::English, "Player 3 Shoot Again" },
-			{ Lang::Spanish, "Jugador 2 tira otra vez" },
+			{ Lang::Spanish, "Jugador 3 tira otra vez" },
 			{ Lang::Finnish, "Pelaaja 3, laukaise uudelleen" },
 			{ Lang::French, "Joueur 3, rejouez" },
 			{ Lang::Hebrew, "Player 3 Shoot Again" },

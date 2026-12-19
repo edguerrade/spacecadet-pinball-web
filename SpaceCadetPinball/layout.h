@@ -48,3 +48,23 @@ inline LayoutRects ComputeLayout(int winW, int winH, int vW, int vH, int boardW,
 	out.portrait = true;
 	return out;
 }
+
+// Scale (window pixels per virtual-screen pixel) of the part of the layout that holds
+// virtual-screen x coordinate vx: the board left of boardW, the sidebar right of it.
+inline float MapVScreenScale(const LayoutRects& l, int vW, int boardW, float vx)
+{
+	if (vx >= static_cast<float>(boardW))
+		return l.sidebar.w / static_cast<float>(vW - boardW);
+	return l.board.w / static_cast<float>(boardW);
+}
+
+// Where a rectangle of the virtual screen (e.g. a score panel text box) is drawn in
+// the window, following the board or the sidebar it belongs to.
+inline LayoutRect MapVScreenRect(const LayoutRects& l, int vW, int vH, int boardW, LayoutRect r)
+{
+	(void)vH;
+	const auto s = MapVScreenScale(l, vW, boardW, r.x);
+	if (r.x >= static_cast<float>(boardW))
+		return {l.sidebar.x + (r.x - boardW) * s, l.sidebar.y + r.y * s, r.w * s, r.h * s};
+	return {l.board.x + r.x * s, l.board.y + r.y * s, r.w * s, r.h * s};
+}
